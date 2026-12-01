@@ -259,6 +259,22 @@
             ]
           },
           {
+            "tab": "React components",
+            "groups": [
+              {
+                "group": "React components",
+                "public": true,
+                "pages": [
+                  "react-components/overview",
+                  "react-components/inline-components",
+                  "react-components/imported-snippets",
+                  "react-components/hooks-and-patterns",
+                  "react-components/third-party-libraries"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "Changelog",
             "groups": [
               {

@@ -1,0 +1,104 @@
+---
+title: "React components"
+sidebarTitle: "Overview"
+description: "Build interactive and reusable elements in Mintlify MDX pages with JSX, pre-injected React hooks, and snippets."
+---
+
+export const CapabilityCallout = ({ label, summary }) => (
+  <div className="not-prose rounded-xl border border-zinc-950/10 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 px-4 py-3 my-3">
+    <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+      {label}
+    </div>
+    <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+      {summary}
+    </p>
+  </div>
+);
+
+Mintlify lets you embed custom React components directly in MDX pages or import them from reusable `.jsx` and `.tsx` snippet files—with zero build configuration and full compatibility with authenticated documentation sites.
+
+## Explore the showcase
+
+<CardGroup cols={3}>
+  <Card
+    title="Inline components"
+    icon="code"
+    href="/react-components/inline-components"
+  >
+    Declare stateful components directly inside an MDX file with pre-injected
+    hooks.
+  </Card>
+  <Card
+    title="Imported snippets"
+    icon="cubes"
+    href="/react-components/imported-snippets"
+  >
+    Share `.jsx` components across pages and compose nested snippets from
+    `/snippets/`.
+  </Card>
+  <Card
+    title="Hooks and patterns"
+    icon="sliders"
+    href="/react-components/hooks-and-patterns"
+  >
+    Use `useReducer`, `useCallback`, `useRef`, and conditional mounting to defer
+    heavy work.
+  </Card>
+</CardGroup>
+
+## Server-rendered inline template
+
+Most custom components render in the browser after the page loads. However, an exported inline component that only interpolates plain string props into HTML elements or Mintlify components—with no hooks, state, conditionals, event handlers, or inline `style` objects—renders on the server in the initial HTML.
+
+The two callouts below are rendered by a single inline `CapabilityCallout` component defined at the top of this page:
+
+<CapabilityCallout
+  label="Zero npm setup required"
+  summary="Custom React components work out of the box on both public and authenticated Mintlify sites using pre-injected hooks and browser APIs."
+/>
+
+<CapabilityCallout
+  label="Server-rendered HTML"
+  summary="Simple prop-driven templates without hooks, conditionals, event handlers, or style objects appear directly in the initial server response."
+/>
+
+<Accordion title="View server-rendered template code">
+  ```mdx
+  export const CapabilityCallout = ({ label, summary }) => (
+    <div className="not-prose rounded-xl border border-zinc-950/10 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 px-4 py-3 my-3">
+      <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+        {label}
+      </div>
+      <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+        {summary}
+      </p>
+    </div>
+  );
+
+  <CapabilityCallout
+    label="Zero npm setup required"
+    summary="Custom React components work out of the box on both public and authenticated Mintlify sites."
+  />
+  ```
+</Accordion>
+
+## Sandbox constraints
+
+React components in Mintlify run inside a sandboxed MDX environment with a few rules to keep in mind:
+
+| Constraint | Rule in Mintlify |
+| --- | --- |
+| **React hooks** | `useState`, `useEffect`, `useRef`, `useCallback`, `useMemo`, `useContext`, and `useReducer` are pre-injected. Call them directly without importing `react`. |
+| **Exports** | Use named exports (`export const MyComponent = () => ...`). Default exports (`export default`) are not supported. |
+| **Function syntax** | Use arrow functions (`=>`) in JSX snippets rather than `function` declarations. |
+| **Nested imports** | Each file resolves its own imports. If a snippet uses another snippet, import it inside that snippet file. |
+| **Static data** | Importing `.json` files is not supported. Define structured data inline or export it from a snippet file. |
+| **Code splitting** | `React.lazy` and dynamic `import()` are not supported. Defer expensive work with conditional rendering instead. |
+
+## Production considerations
+
+- **SEO and initial load**: Stateful components and named imports from `.jsx` snippets render on the client, so keep critical reference prose in Markdown or built-in Mintlify components.
+- **Accessibility**: Include semantic controls, labels, and `aria-live="polite"` regions so screen readers announce dynamic state changes.
+- **Performance**: Keep `useEffect` dependency arrays minimal, memoize derived calculations with `useMemo` or `useCallback`, and defer expensive subtrees until user interaction.
+
+See the official Mintlify guides on [React components](https://www.mintlify.com/docs/customize/react-components) and [Reusable snippets](https://www.mintlify.com/docs/create/reusable-snippets) for full details.

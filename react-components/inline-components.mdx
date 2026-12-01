@@ -1,0 +1,229 @@
+---
+title: "Inline components"
+description: "Declare stateful React components directly inside an MDX file using pre-injected hooks."
+---
+
+For page-specific interactive widgets, export an arrow-function component directly inside your `.mdx` file and render it anywhere below its declaration. Mintlify pre-injects standard React hooks like `useState` and `useMemo`, so no import statement is needed.
+
+export const Counter = () => {
+  const [count, setCount] = useState(0);
+  const [step, setStep] = useState(1);
+
+  return (
+    <div className="not-prose rounded-2xl border border-zinc-950/10 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center rounded-xl overflow-hidden border border-zinc-950/15 dark:border-white/15 bg-white dark:bg-zinc-950">
+          <button
+            type="button"
+            onClick={() => setCount((c) => c - step)}
+            aria-label={`Decrease by ${step}`}
+            className="flex h-9 w-10 items-center justify-center text-base font-medium text-zinc-800 dark:text-zinc-200 border-r border-zinc-950/15 dark:border-white/15 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            -
+          </button>
+
+          <div
+            aria-live="polite"
+            className="flex h-9 min-w-[5rem] items-center justify-center px-5 font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            {count}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCount((c) => c + step)}
+            aria-label={`Increase by ${step}`}
+            className="flex h-9 w-10 items-center justify-center text-base font-medium text-zinc-800 dark:text-zinc-200 border-l border-zinc-950/15 dark:border-white/15 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            +
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-zinc-600 dark:text-zinc-400">Step:</span>
+          {[1, 5, 10].map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={step === value}
+              onClick={() => setStep(value)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-mono border transition-colors ${
+                step === value
+                  ? "bg-emerald-700 text-white border-emerald-700"
+                  : "bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-950/15 dark:border-white/15 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              }`}
+            >
+              +{value}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setCount(0)}
+            className="rounded-lg border border-zinc-950/15 dark:border-white/15 bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const RateLimitCalculator = () => {
+  const [rps, setRps] = useState(25);
+  const [burstMultiplier, setBurstMultiplier] = useState(3);
+
+  const metrics = useMemo(() => {
+    const monthlyRequests = rps * 60 * 60 * 24 * 30;
+    const peakBurst = rps * burstMultiplier;
+    let tier = "Starter";
+    if (peakBurst > 250 || monthlyRequests > 150000000) {
+      tier = "Enterprise";
+    } else if (peakBurst > 75 || monthlyRequests > 40000000) {
+      tier = "Pro";
+    }
+    return { monthlyRequests, peakBurst, tier };
+  }, [rps, burstMultiplier]);
+
+  return (
+    <div className="not-prose rounded-2xl border border-zinc-950/10 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 p-5 space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <div className="flex items-center justify-between mb-1.5">
+            <span>Sustained traffic</span>
+            <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              {rps} req/s
+            </span>
+          </div>
+          <input
+            type="range"
+            min="5"
+            max="200"
+            step="5"
+            value={rps}
+            onChange={(e) => setRps(Number.parseInt(e.target.value, 10))}
+            className="w-full accent-emerald-600 cursor-pointer"
+          />
+        </label>
+
+        <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <div className="flex items-center justify-between mb-1.5">
+            <span>Burst multiplier</span>
+            <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              {burstMultiplier}x
+            </span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            value={burstMultiplier}
+            onChange={(e) =>
+              setBurstMultiplier(Number.parseInt(e.target.value, 10))
+            }
+            className="w-full accent-emerald-600 cursor-pointer"
+          />
+        </label>
+      </div>
+
+      <div
+        aria-live="polite"
+        className="grid gap-3 sm:grid-cols-3"
+      >
+        <div className="rounded-xl border border-zinc-950/10 dark:border-white/10 bg-white dark:bg-zinc-950/60 p-3.5">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">
+            Estimated monthly volume
+          </div>
+          <div className="mt-1 font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            {(metrics.monthlyRequests / 1000000).toFixed(1)}M
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-950/10 dark:border-white/10 bg-white dark:bg-zinc-950/60 p-3.5">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">
+            Peak burst ceiling
+          </div>
+          <div className="mt-1 font-mono text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            {metrics.peakBurst} req/s
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-emerald-600/30 bg-emerald-500/10 p-3.5">
+          <div className="text-xs text-emerald-800 dark:text-emerald-300">
+            Suggested tier
+          </div>
+          <div className="mt-1 font-mono text-lg font-semibold text-emerald-900 dark:text-emerald-200">
+            {metrics.tier}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+## Interactive counter
+
+This inline component manages `count` and `step` with `useState`. Use the controls to adjust the step size or reset the total.
+
+<Counter />
+
+<Accordion title="View MDX code">
+  ```mdx
+  export const Counter = () => {
+    const [count, setCount] = useState(0);
+    const [step, setStep] = useState(1);
+
+    return (
+      <div className="not-prose">
+        <button type="button" onClick={() => setCount((c) => c - step)}>
+          -
+        </button>
+        <span aria-live="polite">{count}</span>
+        <button type="button" onClick={() => setCount((c) => c + step)}>
+          +
+        </button>
+      </div>
+    );
+  };
+
+  <Counter />
+  ```
+</Accordion>
+
+## Derived calculations with `useMemo`
+
+Inline components work well for interactive documentation calculators. Drag the sliders below to compute monthly request volume, burst ceiling, and a suggested quota tier in real time.
+
+<RateLimitCalculator />
+
+<Accordion title="View calculator MDX code">
+  ```mdx
+  export const RateLimitCalculator = () => {
+    const [rps, setRps] = useState(25);
+    const [burstMultiplier, setBurstMultiplier] = useState(3);
+
+    const metrics = useMemo(() => {
+      const monthlyRequests = rps * 60 * 60 * 24 * 30;
+      const peakBurst = rps * burstMultiplier;
+      let tier = "Starter";
+      if (peakBurst > 250 || monthlyRequests > 150000000) {
+        tier = "Enterprise";
+      } else if (peakBurst > 75 || monthlyRequests > 40000000) {
+        tier = "Pro";
+      }
+      return { monthlyRequests, peakBurst, tier };
+    }, [rps, burstMultiplier]);
+
+    // Render sliders and summary cards...
+  };
+
+  <RateLimitCalculator />
+  ```
+</Accordion>
+
+<Tip>
+  Wrap custom JSX in a container with `className="not-prose"` so Tailwind
+  Typography styles do not override button, input, or table spacing inside your
+  component.
+</Tip>
