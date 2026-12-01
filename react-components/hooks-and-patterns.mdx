@@ -1,0 +1,93 @@
+---
+title: "Hooks and patterns"
+description: "Manage complex state with useReducer, optimize handlers with useCallback, and defer heavy components with conditional rendering."
+---
+
+import { WorkflowStepper } from "/snippets/workflow-stepper.jsx";
+import { DeferredBenchmark } from "/snippets/deferred-benchmark.jsx";
+
+Beyond `useState` and `useEffect`, Mintlify pre-injects `useReducer`, `useCallback`, `useMemo`, `useRef`, and `useContext`. These examples show how to manage multi-step state cleanly and defer resource-intensive work without `React.lazy`.
+
+## State transitions with `useReducer` and `useCallback`
+
+When an interactive guide needs undo history, multiple action types, or derived progress metrics, `useReducer` keeps state updates predictable. Toggle checks, add your own item, or undo previous actions below:
+
+<WorkflowStepper />
+
+<Accordion title="View /snippets/workflow-stepper.jsx">
+  ```jsx snippets/workflow-stepper.jsx
+  const checklistReducer = (state, action) => {
+    if (action.type === "toggle") {
+      // Flip completion state and push previous snapshot to history...
+    }
+    if (action.type === "add") {
+      // Append custom check and push previous snapshot to history...
+    }
+    if (action.type === "undo") {
+      // Pop the latest snapshot from history...
+    }
+    if (action.type === "reset") {
+      // Restore initial checklist...
+    }
+    return state;
+  };
+
+  export const WorkflowStepper = () => {
+    const [state, dispatch] = useReducer(checklistReducer, INITIAL_STATE);
+    const [draft, setDraft] = useState("");
+
+    const handleToggle = useCallback((id) => {
+      dispatch({ type: "toggle", id });
+    }, []);
+
+    // Render progress bar, checklist items, form, and aria-live status...
+  };
+  ```
+</Accordion>
+
+## Deferring heavy work without `React.lazy`
+
+Mintlify compiles all component code on a page together—`React.lazy` and dynamic `import()` are not supported. If a component runs expensive calculations or fetches data on mount, guard it behind conditional rendering so the work only runs after the reader interacts with the page.
+
+Click **Mount heavy panel** below to run the computation on demand, then inspect the lifecycle log as you mount, re-run, and unmount it:
+
+<DeferredBenchmark />
+
+<Accordion title="View /snippets/deferred-benchmark.jsx">
+  ```jsx snippets/deferred-benchmark.jsx
+  const HeavyComputationPanel = ({ sampleSize, onLifecycle }) => {
+    const [result, setResult] = useState(null);
+
+    useEffect(() => {
+      onLifecycle("Mounted heavy panel — computing samples");
+      // Compute chart buckets only while mounted...
+      return () => {
+        onLifecycle("Unmounted heavy panel — cleaned up effect");
+      };
+    }, [sampleSize, onLifecycle]);
+
+    // Render computed bar chart...
+  };
+
+  export const DeferredBenchmark = () => {
+    const [isMounted, setIsMounted] = useState(false);
+    const mountCountRef = useRef(0);
+
+    return (
+      <div>
+        {/* Controls to toggle mount state */}
+        {isMounted ? (
+          <HeavyComputationPanel sampleSize={sampleSize} onLifecycle={handleLifecycle} />
+        ) : (
+          <div>Panel is unmounted.</div>
+        )}
+      </div>
+    );
+  };
+  ```
+</Accordion>
+
+<Tip>
+  Keep cleanup functions inside `useEffect` whenever a component starts timers,
+  event listeners, or async fetches so unmounting leaves no stale updates behind.
+</Tip>

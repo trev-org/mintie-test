@@ -1,0 +1,119 @@
+---
+title: "Imported snippets"
+description: "Share reusable JSX components across pages and compose nested snippets from the snippets folder."
+---
+
+import { ColorGenerator } from "/snippets/color-generator.jsx";
+import { ComponentCatalog } from "/snippets/component-catalog.jsx";
+
+When a React component belongs on more than one page—or grows large enough to keep separate from your prose—place it in `/snippets/` as a `.jsx` or `.tsx` file and import it by name. Files inside `/snippets/` never render as standalone pages.
+
+## Reusable HSL color generator
+
+This component lives in `/snippets/color-generator.jsx`. It combines `useState`, `useEffect`, and `useRef` to compute a five-step HSL swatch scale and copy any clicked swatch to the clipboard.
+
+<ColorGenerator />
+
+<Accordion title="View /snippets/color-generator.jsx">
+  ```jsx snippets/color-generator.jsx
+  export const ColorGenerator = () => {
+    const [hue, setHue] = useState(158);
+    const [saturation, setSaturation] = useState(84);
+    const [lightness, setLightness] = useState(30);
+    const [colors, setColors] = useState([]);
+    const [copiedColor, setCopiedColor] = useState("");
+    const timeoutRef = useRef(null);
+
+    useEffect(() => {
+      const nextColors = [];
+      for (let i = 0; i < 5; i += 1) {
+        const stepLightness = Math.max(10, Math.min(90, lightness - 20 + i * 10));
+        nextColors.push(`hsl(${hue}, ${saturation}%, ${stepLightness}%)`);
+      }
+      setColors(nextColors);
+    }, [hue, saturation, lightness]);
+
+    // Copy swatch and show timed confirmation...
+  };
+  ```
+
+  Import and render it on any MDX page:
+
+  ```mdx
+  import { ColorGenerator } from "/snippets/color-generator.jsx";
+
+  <ColorGenerator />
+  ```
+</Accordion>
+
+## Nested snippets and structured data
+
+Each snippet file resolves its own imports. Below, `ComponentCatalog` (in `/snippets/component-catalog.jsx`) imports `StatusPill` directly from `/snippets/status-pill.jsx`—this MDX page only imports `ComponentCatalog`.
+
+Try filtering by rendering pattern or searching by hook name:
+
+<ComponentCatalog defaultFilter="All" />
+
+<Accordion title="View nested snippet files">
+  <CodeGroup>
+    ```jsx snippets/status-pill.jsx
+    export const StatusPill = ({ status }) => {
+      return (
+        <span
+          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
+            status === "Server-rendered"
+              ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30"
+              : status === "Interactive"
+                ? "bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30"
+                : status === "Nested snippet"
+                  ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30"
+                  : "bg-zinc-500/15 text-zinc-800 dark:text-zinc-300 border-zinc-500/30"
+          }`}
+        >
+          {status}
+        </span>
+      );
+    };
+    ```
+
+    ```jsx snippets/component-catalog.jsx
+    import { StatusPill } from "/snippets/status-pill.jsx";
+
+    const CATALOG_ITEMS = [
+      // Plain JavaScript array (JSON file imports are not supported)
+    ];
+
+    export const ComponentCatalog = ({ defaultFilter = "All" }) => {
+      const [selectedFilter, setSelectedFilter] = useState(defaultFilter);
+      const [searchTerm, setSearchTerm] = useState("");
+
+      const filteredItems = useMemo(() => {
+        const query = searchTerm.trim().toLowerCase();
+        return CATALOG_ITEMS.filter((item) => {
+          const matchesCategory =
+            selectedFilter === "All" || item.category === selectedFilter;
+          const matchesQuery =
+            !query ||
+            item.name.toLowerCase().includes(query) ||
+            item.hooks.toLowerCase().includes(query) ||
+            item.summary.toLowerCase().includes(query);
+          return matchesCategory && matchesQuery;
+        });
+      }, [selectedFilter, searchTerm]);
+
+      // Render filter controls and table using <StatusPill status={item.category} />...
+    };
+    ```
+
+    ```mdx Page usage
+    import { ComponentCatalog } from "/snippets/component-catalog.jsx";
+
+    <ComponentCatalog defaultFilter="All" />
+    ```
+  </CodeGroup>
+</Accordion>
+
+<Note>
+  Always use named arrow-function exports (`export const Name = () => ...`) in
+  JSX snippets. Avoid `export default` and the `function` keyword.
+</Note>
