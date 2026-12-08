@@ -1,0 +1,79 @@
+---
+title: "Contient un doublon"
+description: "Déterminez si une valeur apparaît au moins deux fois dans un tableau."
+tag: "Facile"
+---
+
+<Note>
+  Cette page propose un résumé original et renvoie au
+  [problème source](https://leetcode.com/problems/contains-duplicate/). L’implémentation est testée dans le
+  [dépôt de code](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0217-contains-duplicate/solution.ts).
+</Note>
+
+## Algorithme
+
+<Steps>
+  <Step title="Étape 1">
+    Créez un ensemble vide de valeurs déjà rencontrées.
+  </Step>
+  <Step title="Étape 2">
+    Pour chaque valeur, renvoyez `true` si l’ensemble la contient déjà.
+  </Step>
+  <Step title="Étape 3">
+    Sinon, ajoutez la valeur à l’ensemble, puis renvoyez `false` après la boucle.
+  </Step>
+</Steps>
+
+## Implémentation
+
+```typescript
+export function containsDuplicate(nums: readonly number[]): boolean {
+  const seen = new Set<number>();
+
+  for (const value of nums) {
+    if (seen.has(value)) return true;
+    seen.add(value);
+  }
+
+  return false;
+}
+```
+
+## Complexité
+
+| Mesure | Complexité |
+| --- | --- |
+| Temps | `O(n)` |
+| Espace auxiliaire | `O(n)` |
+
+## Exemple d’utilisation
+
+```typescript
+const result = containsDuplicate([1, 2, 3, 1]);
+console.log(result);
+```
+
+**Sortie :** `true`
+
+La valeur 1 apparaît aux indices 0 et 3.
+
+```typescript
+const distinct = containsDuplicate([1, 2, 3, 4]);
+console.log(distinct);
+```
+
+**Sortie :** `false`
+
+Toutes les valeurs sont distinctes.
+
+## Cas limites
+
+- Un tableau vide ne contient aucun doublon.
+- Un tableau à un seul élément ne contient aucun doublon.
+- Les valeurs négatives sont valides.
+
+## Modèles associés
+
+<CardGroup cols={2}>
+  <Card title={"Tables de hachage"} href="/fr/algorithms/hash-maps" icon="diagram-project" />
+</CardGroup>

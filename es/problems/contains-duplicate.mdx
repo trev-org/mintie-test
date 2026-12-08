@@ -1,0 +1,79 @@
+---
+title: "Contiene duplicados"
+description: "Determina si algún valor aparece al menos dos veces en un arreglo."
+tag: "Fácil"
+---
+
+<Note>
+  Esta página usa un resumen original y enlaza al
+  [problema original](https://leetcode.com/problems/contains-duplicate/). La implementación se prueba en el
+  [repositorio de código](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0217-contains-duplicate/solution.ts).
+</Note>
+
+## Algoritmo
+
+<Steps>
+  <Step title="Paso 1">
+    Crea un conjunto vacío de valores vistos.
+  </Step>
+  <Step title="Paso 2">
+    Para cada valor, devuelve true si el conjunto ya lo contiene.
+  </Step>
+  <Step title="Paso 3">
+    En caso contrario, añade el valor al conjunto y devuelve false al terminar el bucle.
+  </Step>
+</Steps>
+
+## Implementación
+
+```typescript
+export function containsDuplicate(nums: readonly number[]): boolean {
+  const seen = new Set<number>();
+
+  for (const value of nums) {
+    if (seen.has(value)) return true;
+    seen.add(value);
+  }
+
+  return false;
+}
+```
+
+## Complejidad
+
+| Medida | Complejidad |
+| --- | --- |
+| Tiempo | `O(n)` |
+| Espacio auxiliar | `O(n)` |
+
+## Ejemplo de uso
+
+```typescript
+const result = containsDuplicate([1, 2, 3, 1]);
+console.log(result);
+```
+
+**Salida:** `true`
+
+El valor 1 aparece en los índices 0 y 3.
+
+```typescript
+const distinct = containsDuplicate([1, 2, 3, 4]);
+console.log(distinct);
+```
+
+**Salida:** `false`
+
+Todos los valores son distintos.
+
+## Casos límite
+
+- Un arreglo vacío no tiene duplicados.
+- Un arreglo de un solo elemento no tiene duplicados.
+- Los valores negativos son válidos.
+
+## Patrones relacionados
+
+<CardGroup cols={2}>
+  <Card title={"Mapas hash"} href="/es/algorithms/hash-maps" icon="diagram-project" />
+</CardGroup>

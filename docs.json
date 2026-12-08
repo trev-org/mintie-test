@@ -84,7 +84,8 @@
                   "problems/invert-binary-tree",
                   "problems/flood-fill",
                   "problems/climbing-stairs",
-                  "problems/maximum-subarray"
+                  "problems/maximum-subarray",
+                  "problems/contains-duplicate"
                 ]
               }
             ]
@@ -314,7 +315,8 @@
                   "es/problems/invert-binary-tree",
                   "es/problems/flood-fill",
                   "es/problems/climbing-stairs",
-                  "es/problems/maximum-subarray"
+                  "es/problems/maximum-subarray",
+                  "es/problems/contains-duplicate"
                 ]
               }
             ]
@@ -405,7 +407,8 @@
                   "fr/problems/invert-binary-tree",
                   "fr/problems/flood-fill",
                   "fr/problems/climbing-stairs",
-                  "fr/problems/maximum-subarray"
+                  "fr/problems/maximum-subarray",
+                  "fr/problems/contains-duplicate"
                 ]
               }
             ]

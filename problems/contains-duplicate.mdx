@@ -1,0 +1,79 @@
+---
+title: "Contains Duplicate"
+description: "Determine whether any value appears at least twice in an array."
+tag: "Easy"
+---
+
+<Note>
+  This page uses an original summary and links to the
+  [source problem](https://leetcode.com/problems/contains-duplicate/). The implementation is tested in the
+  [code repository](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0217-contains-duplicate/solution.ts).
+</Note>
+
+## Algorithm
+
+<Steps>
+  <Step title="Step 1">
+    Create an empty set of seen values.
+  </Step>
+  <Step title="Step 2">
+    For each value, return true if the set already contains it.
+  </Step>
+  <Step title="Step 3">
+    Otherwise add the value to the set, and return false after the loop.
+  </Step>
+</Steps>
+
+## Implementation
+
+```typescript
+export function containsDuplicate(nums: readonly number[]): boolean {
+  const seen = new Set<number>();
+
+  for (const value of nums) {
+    if (seen.has(value)) return true;
+    seen.add(value);
+  }
+
+  return false;
+}
+```
+
+## Complexity
+
+| Measure | Complexity |
+| --- | --- |
+| Time | `O(n)` |
+| Auxiliary space | `O(n)` |
+
+## Example usage
+
+```typescript
+const result = containsDuplicate([1, 2, 3, 1]);
+console.log(result);
+```
+
+**Output:** `true`
+
+The value 1 appears at indexes 0 and 3.
+
+```typescript
+const distinct = containsDuplicate([1, 2, 3, 4]);
+console.log(distinct);
+```
+
+**Output:** `false`
+
+Every value is distinct.
+
+## Edge cases
+
+- An empty array has no duplicates.
+- A single-element array has no duplicates.
+- Negative values are valid.
+
+## Related patterns
+
+<CardGroup cols={2}>
+  <Card title={"Hash Maps"} href="/algorithms/hash-maps" icon="diagram-project" />
+</CardGroup>
