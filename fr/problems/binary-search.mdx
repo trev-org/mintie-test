@@ -12,6 +12,10 @@ Trouvez une valeur cible dans un tableau trié et renvoyez son indice.
   [dépôt de code](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0704-binary-search/solution.ts).
 </Note>
 
+<Note>
+  Depuis le 8 décembre 2026, `binarySearch` renvoie l’indice de la première occurrence lorsque la cible apparaît plusieurs fois. Les versions précédentes pouvaient renvoyer n’importe quel indice correspondant.
+</Note>
+
 ## Algorithme
 
 <Steps>
@@ -22,7 +26,7 @@ Trouvez une valeur cible dans un tableau trié et renvoyez son indice.
     Comparez la cible à la valeur du milieu.
   </Step>
   <Step title="Étape 3">
-    Éliminez la moitié qui ne peut pas contenir la cible, puis répétez l’opération.
+    Éliminez la moitié qui ne peut pas contenir la cible, puis répétez l’opération. Lorsque la valeur du milieu correspond, enregistrez son indice et continuez à chercher dans la moitié gauche au lieu de vous arrêter.
   </Step>
 </Steps>
 
@@ -32,16 +36,19 @@ Trouvez une valeur cible dans un tableau trié et renvoyez son indice.
 export function binarySearch(nums: readonly number[], target: number): number {
   let left = 0;
   let right = nums.length - 1;
+  let found = -1;
 
   while (left <= right) {
     const middle = left + Math.floor((right - left) / 2);
     const value = nums[middle]!;
-    if (value === target) return middle;
-    if (value < target) left = middle + 1;
+    if (value === target) {
+      found = middle;
+      right = middle - 1;
+    } else if (value < target) left = middle + 1;
     else right = middle - 1;
   }
 
-  return -1;
+  return found;
 }
 ```
 
@@ -72,11 +79,21 @@ console.log(missing);
 
 La fonction renvoie -1 lorsque la cible est absente.
 
+```typescript
+const first = binarySearch([1, 2, 2, 2, 3], 2);
+console.log(first);
+```
+
+**Sortie :** `1`
+
+La cible 2 apparaît aux indices 1, 2 et 3 : la fonction renvoie donc le premier, 1.
+
 ## Cas limites
 
 - Renvoyez -1 lorsque la cible est absente.
 - Le tableau d’entrée peut être vide.
 - Le tableau doit déjà être trié par ordre croissant.
+- Lorsque la cible apparaît plusieurs fois, renvoyez le premier indice.
 
 ## Modèles associés
 

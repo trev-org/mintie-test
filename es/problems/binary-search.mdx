@@ -12,6 +12,10 @@ Encuentra un valor objetivo en un arreglo ordenado y devuelve su índice.
   [repositorio de código](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0704-binary-search/solution.ts).
 </Note>
 
+<Note>
+  Desde el 8 de diciembre de 2026, `binarySearch` devuelve el índice de la primera aparición cuando el objetivo aparece más de una vez. Las versiones anteriores podían devolver cualquier índice coincidente.
+</Note>
+
 ## Algoritmo
 
 <Steps>
@@ -22,7 +26,7 @@ Encuentra un valor objetivo en un arreglo ordenado y devuelve su índice.
     Compara el objetivo con el valor central.
   </Step>
   <Step title="Paso 3">
-    Descarta la mitad que no puede contener el objetivo y repite el proceso.
+    Descarta la mitad que no puede contener el objetivo y repite el proceso. Cuando el valor central coincide, guarda su índice y sigue buscando en la mitad izquierda en lugar de detenerte.
   </Step>
 </Steps>
 
@@ -32,16 +36,19 @@ Encuentra un valor objetivo en un arreglo ordenado y devuelve su índice.
 export function binarySearch(nums: readonly number[], target: number): number {
   let left = 0;
   let right = nums.length - 1;
+  let found = -1;
 
   while (left <= right) {
     const middle = left + Math.floor((right - left) / 2);
     const value = nums[middle]!;
-    if (value === target) return middle;
-    if (value < target) left = middle + 1;
+    if (value === target) {
+      found = middle;
+      right = middle - 1;
+    } else if (value < target) left = middle + 1;
     else right = middle - 1;
   }
 
-  return -1;
+  return found;
 }
 ```
 
@@ -72,11 +79,21 @@ console.log(missing);
 
 La función devuelve -1 cuando el objetivo no está presente.
 
+```typescript
+const first = binarySearch([1, 2, 2, 2, 3], 2);
+console.log(first);
+```
+
+**Salida:** `1`
+
+El objetivo 2 aparece en los índices 1, 2 y 3, así que la función devuelve el primero, 1.
+
 ## Casos límite
 
 - Devuelve -1 cuando el objetivo no está presente.
 - El arreglo de entrada puede estar vacío.
 - El arreglo ya debe estar ordenado de forma ascendente.
+- Cuando el objetivo aparece más de una vez, devuelve el primer índice.
 
 ## Patrones relacionados
 
