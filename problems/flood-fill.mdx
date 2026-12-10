@@ -15,13 +15,13 @@ Recolor the connected component containing a starting cell in a grid.
 ## Algorithm
 
 <Steps>
-  <Step title="Step 1">
+  <Step title="Check the starting color">
     Remember the starting color and stop early if it already equals the replacement.
   </Step>
-  <Step title="Step 2">
+  <Step title="Visit the component">
     Use a stack to visit cells in the connected component.
   </Step>
-  <Step title="Step 3">
+  <Step title="Recolor and expand">
     Recolor each visited cell and add same-colored orthogonal neighbors.
   </Step>
 </Steps>
