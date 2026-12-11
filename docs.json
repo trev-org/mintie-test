@@ -259,6 +259,19 @@
             ]
           },
           {
+            "tab": "Product specs",
+            "groups": [
+              {
+                "group": "Product specs",
+                "public": true,
+                "pages": [
+                  "product-specs/overview",
+                  "product-specs/campaign-lift-alerts"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "Changelog",
             "groups": [
               {

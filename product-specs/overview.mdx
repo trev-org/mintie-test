@@ -1,0 +1,52 @@
+---
+title: "Product specs"
+sidebarTitle: "Overview"
+description: "Living product requirements documents owned by product and kept current from Slack and Linear."
+---
+
+This section holds active Product Requirements Documents (PRDs) owned by the product team. Each spec serves as the single source of truth for scope, functional requirements, success metrics, and open decisions across product, engineering, measurement science, and go-to-market teams.
+
+## How specs stay current
+
+Product specs in this repository are maintained as living documents rather than static launch snapshots.
+
+<Steps>
+  <Step title="Decisions happen in Slack and Linear">
+    Engineers, analysts, product managers, and customer teams surface edge cases,
+    scope adjustments, and customer feedback in linked Slack channels and Linear
+    issues.
+  </Step>
+  <Step title="Mintlify proposes structured updates">
+    Mintlify Automations and Autopilot track new context from those threads and
+    issues, then draft targeted edits to the relevant PRD — slotting in new
+    requirement IDs, updating open questions, and recording a changelog entry.
+  </Step>
+  <Step title="Product reviews and approves in the web editor">
+    Product managers inspect every proposed diff directly in the Mintlify web
+    editor, refine wording if needed, and approve updates without touching Git.
+  </Step>
+</Steps>
+
+## Active specs
+
+<CardGroup cols={2}>
+  <Card title="Campaign lift alerts" icon="bell" href="/product-specs/campaign-lift-alerts">
+    Automated notifications when a linear TV or CTV campaign's attributed web
+    lift drops or spikes against its rolling baseline.
+  </Card>
+</CardGroup>
+
+## Spec conventions
+
+Every PRD in this section follows a consistent structure so automated updates produce clean, reviewable diffs:
+
+- **Stable requirement IDs** (`REQ-1`, `REQ-2`, …) with explicit priority (`P0`, `P1`, `P2`) so new requirements slot in cleanly without renumbering earlier rows.
+- **Explicit non-goals** to draw clear boundaries around v1 scope and make scope expansions immediately visible in review.
+- **Tracked open questions** (`OQ-1`, `OQ-2`, …) assigned to owners until resolved into requirements.
+- **Running changelog** summarizing who changed what and when.
+
+<Info>
+  Have context that affects an active spec? Share it in the PRD's linked Slack
+  channel or Linear project so Mintlify can propose an update for the spec owner
+  to review.
+</Info>

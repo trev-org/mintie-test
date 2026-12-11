@@ -1,0 +1,93 @@
+---
+title: "Campaign lift alerts"
+sidebarTitle: "Campaign lift alerts"
+description: "PRD for automated alerts when a linear TV or CTV campaign's attributed web lift drops or spikes relative to its rolling baseline."
+---
+
+| Field | Details |
+| --- | --- |
+| **Owner** | Maya Chen, Group PM — Measurement & Insights |
+| **Engineering lead** | David Okafor, Staff Engineer — Attribution Pipeline |
+| **Status** | Draft — In review |
+| **Target release** | Q1 2027 (Closed Beta) |
+| **Last updated** | December 11, 2026 |
+| **Linked sources** | Linear `MEAS-410` · Slack `#proj-campaign-lift-alerts` |
+
+<Note>
+  This PRD covers v1 alerting for **attributed web visit lift** and **attributed web conversion lift** across linear TV and Connected TV (CTV) campaigns. Offline store-visit attribution and third-party messaging channels are currently out of scope for v1.
+</Note>
+
+## Problem
+
+Performance TV advertisers and media agencies run dozens of concurrent linear TV and CTV campaigns across broadcast networks, cable inventory, and streaming apps. Despite spending hundreds of thousands of dollars per week, most teams only review attributed web lift during weekly Monday reporting pulls or manual dashboard checks.
+
+That lag creates two costly blind spots:
+
+- **Delayed drop detection:** When a new creative underperforms, spots clear in low-intent overnight dayparts, a network pre-empts scheduled inventory, or a landing-page pixel breaks silently, media buyers often miss the drop for three to five days — after substantial budget has already cleared.
+- **Missed breakout spikes:** When a campaign sees an unexpected surge in attributed lift from a strong creative cut or live-event adjacency, buyers rarely spot it in time to validate attribution accuracy and shift flexible CTV or scatter budget toward winning inventory.
+
+Manual checks do not scale across agency workspaces managing dozens of brand accounts, and ad-hoc spreadsheet exports produce inconsistent thresholds across account teams.
+
+## Goals and non-goals
+
+### Goals
+
+- Detect material drops and spikes in attributed web lift within hours of airing rather than days.
+- Keep alert precision high via minimum volume guardrails, deduplication cooldowns, and pipeline-freshness gates.
+- Surface diagnostic context — metric delta, evaluation window, and top contributing networks and creatives — directly inside each alert for one-click triage.
+- Support account-level default rules alongside per-campaign overrides for flagship flights.
+
+### Non-goals
+
+- **Slack, Microsoft Teams, and custom webhook delivery:** v1 delivers alerts only through the in-app alert center and email. Messaging integrations and webhooks are deferred.
+- **Automated bid, pacing, or flighting changes:** Alerts inform media buyers; the platform will not pause buys or call external DSP/SSP APIs automatically.
+- **Offline foot-traffic and store-visit lift:** v1 evaluates attributed web visits and web conversions only.
+- **Cross-campaign anomaly clustering:** Each campaign is evaluated independently; portfolio-level root-cause grouping is deferred.
+- **Custom metric formulas:** Users select predefined lift metrics rather than authoring SQL or custom ratio expressions.
+
+## User stories
+
+- **Media buyer (drop detection):** As a media buyer managing linear and CTV flights, I want an alert when a campaign's attributed web lift drops sharply below baseline so I can inspect creative, network, and daypart delivery before another day of spend clears.
+- **Media buyer (spike capture):** As a media buyer, I want to be notified of a sustained lift spike so I can verify the signal and reallocate budget toward top-performing inventory.
+- **Agency account director (governance):** As an agency account director overseeing multiple brands, I want account-level default thresholds with per-campaign overrides so flagship launches get tighter monitoring without flooding my team.
+- **Measurement analyst (pipeline trust):** As a measurement analyst, I want evaluation paused automatically when ACR airing logs or web-pixel streams fall behind SLA so clients never receive false drop alarms from ingestion lag.
+- **Marketing lead (coordination):** As a brand marketing lead, I want to acknowledge or snooze an alert with a short note so teammates know someone is already investigating.
+
+## Requirements
+
+Requirements use stable IDs so future additions and scope changes appear cleanly in review diffs.
+
+| ID | Priority | Requirement |
+| --- | --- | --- |
+| `REQ-1` | `P0` | **Rolling lift baseline:** Compute a trailing 14-day same-daypart baseline for attributed web visit lift and web conversion lift per active linear TV and CTV campaign, refreshed hourly as airing logs and pixel events land. |
+| `REQ-2` | `P0` | **Drop and spike rules:** Support account defaults and per-campaign overrides triggering when observed lift deviates below (drop) or above (spike) baseline by a configurable percentage (default: `-25%` drop, `+40%` spike) across a rolling 6-hour window. |
+| `REQ-3` | `P0` | **Minimum volume guardrail:** Suppress evaluation for any campaign window with fewer than 5 qualifying spot airings or fewer than 500 baseline-expected attributed web visits, preventing noise on low-spend or overnight flights. |
+| `REQ-4` | `P0` | **Data freshness gate:** Pause evaluation for affected campaigns whenever either the ACR airing feed or the brand's web-pixel stream lags its SLA by more than 45 minutes, resuming automatically once backfill completes. |
+| `REQ-5` | `P0` | **In-app alert center:** Provide a filterable Alerts view showing active, acknowledged, and resolved alerts with severity (`Warning` or `Critical`), campaign name, lift delta vs. baseline, top contributing networks and creatives, and a deep link to the attribution dashboard. |
+| `REQ-6` | `P1` | **Email delivery and digest:** Send immediate emails for `Critical` drop alerts and an optional 8:00 AM workspace-timezone daily digest summarizing `Warning` drops and spikes, configurable per user. |
+| `REQ-7` | `P1` | **Cooldown and deduplication:** Enforce a 12-hour cooldown per campaign and alert direction (drop vs. spike); if the condition persists, update the active alert record with refreshed lift figures instead of sending duplicate notifications. |
+| `REQ-8` | `P1` | **Alert lifecycle actions:** Allow authorized workspace members to `Acknowledge`, `Snooze` (24 hours or 7 days), or `Resolve` an alert with an optional note, recording actor and timestamp. |
+
+## Success metrics
+
+| Metric | Current baseline | 90-day post-GA target |
+| --- | --- | --- |
+| Median time to detect a 25%+ campaign lift drop | 3–5 days (weekly reporting) | Under 6 hours |
+| Alert precision (alerts acted on or rated useful vs. dismissed) | Not measured | At least 80% |
+| Weekly active adoption among accounts with 3+ active TV campaigns | 0% | At least 60% |
+| False-alert share caused by upstream airing or pixel ingestion lag | Not measured | Under 2% of fired alerts |
+| `Critical` drop alert acknowledgment rate within 24 hours | Not measured | At least 70% |
+
+## Open questions
+
+- **`OQ-1` (Threshold methodology and severity tiers — Measurement Science):** Should default triggers rely solely on fixed percentage deltas (`-25%` / `+40%`), or pair them with a statistical significance floor (for example, `z >= 2.5`) for smaller regional DMA buys? How should `Warning` vs. `Critical` cutoffs be defined?
+- **`OQ-2` (Linear TV vs. CTV windows — Attribution Engineering):** Linear spots peak within 5–10 minutes of airing, while CTV view-through lift accrues over 24–72 hours. Do we need separate evaluation windows and thresholds per channel in v1, or is one unified 6-hour window acceptable for beta?
+- **`OQ-3` (Cold-start campaigns and flight pauses — Product):** How should baselines work for new campaigns with under 14 days of history (e.g., falling back to a brand or category benchmark), and should planned flight pauses or creative swaps suppress drop alerts automatically?
+- **`OQ-4` (Slack delivery for agency beta — Product & Solutions Engineering):** Two pilot agencies requested per-brand Slack channel alerts instead of email. Should basic Slack webhook routing move out of non-goals into v1, or remain deferred to v1.1?
+- **`OQ-5` (Workspace permissions and quiet hours — Product & Security):** Which roles (`Viewer`, `Analyst`, `Admin`) can edit account-level thresholds and snooze alerts, and do immediate `Critical` emails need configurable quiet hours?
+
+## Changelog
+
+| Date | Author | Summary |
+| --- | --- | --- |
+| Dec 11, 2026 | Maya Chen | Initial draft created for engineering and measurement science review (`REQ-1`–`REQ-8`, `OQ-1`–`OQ-5`). |
