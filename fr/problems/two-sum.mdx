@@ -29,7 +29,17 @@ Renvoyez les indices de deux nombres dont la somme est égale à la cible.
 ## Implémentation
 
 ```typescript
-export function twoSum(nums: readonly number[], target: number): [number, number] | null {
+export class NoPairError extends Error {
+  readonly target: number;
+
+  constructor(target: number) {
+    super(`No two values add up to ${target}`);
+    this.name = "NoPairError";
+    this.target = target;
+  }
+}
+
+export function twoSum(nums: readonly number[], target: number): [number, number] {
   const seen = new Map<number, number>();
 
   for (let index = 0; index < nums.length; index += 1) {
@@ -41,7 +51,7 @@ export function twoSum(nums: readonly number[], target: number): [number, number
     seen.set(value, index);
   }
 
-  return null;
+  throw new NoPairError(target);
 }
 ```
 
@@ -67,7 +77,7 @@ Les valeurs aux indices 0 et 1 donnent 9 lorsqu’elles sont additionnées.
 
 - La valeur recherchée peut apparaître deux fois à des indices différents.
 - Les valeurs négatives et une cible négative sont valides.
-- Renvoyez `null` lorsqu’aucune paire n’existe.
+- Levez `NoPairError` lorsqu’aucune paire n’existe.
 
 ## Modèles associés
 
