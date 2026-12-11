@@ -125,6 +125,10 @@
                   "operations/change-management",
                   "operations/recovery-exercises"
                 ]
+              },
+              {
+                "group": "How-to guides",
+                "pages": ["how-to/expand-agent-autonomy"]
               }
             ]
           },
