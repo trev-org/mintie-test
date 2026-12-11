@@ -363,6 +363,19 @@
             ]
           },
           {
+            "tab": "Especificaciones de producto",
+            "groups": [
+              {
+                "group": "Especificaciones de producto",
+                "public": true,
+                "pages": [
+                  "es/product-specs/overview",
+                  "es/product-specs/campaign-lift-alerts"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "Registro de cambios",
             "groups": [
               {
@@ -449,6 +462,19 @@
                 "pages": [
                   "fr/operations/rotate-credentials",
                   "fr/operations/incident-response"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Spécifications produit",
+            "groups": [
+              {
+                "group": "Spécifications produit",
+                "public": true,
+                "pages": [
+                  "fr/product-specs/overview",
+                  "fr/product-specs/campaign-lift-alerts"
                 ]
               }
             ]

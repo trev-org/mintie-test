@@ -1,0 +1,93 @@
+---
+title: "Alertes de lift des campagnes"
+sidebarTitle: "Alertes de lift des campagnes"
+description: "PRD des alertes automatiques lorsque le lift web attribué d'une campagne TV linéaire ou CTV chute ou bondit par rapport à sa référence glissante."
+---
+
+| Champ | Détails |
+| --- | --- |
+| **Responsable** | Maya Chen, Group PM, Measurement & Insights |
+| **Responsable ingénierie** | David Okafor, Staff Engineer, Attribution Pipeline |
+| **Statut** | Brouillon, en relecture |
+| **Version cible** | T1 2027 (bêta fermée) |
+| **Dernière mise à jour** | 11 décembre 2026 |
+| **Sources liées** | Linear `MEAS-410` · Slack `#proj-campaign-lift-alerts` |
+
+<Note>
+  Ce PRD couvre les alertes de la v1 pour le **lift des visites web attribuées** et le **lift des conversions web attribuées** sur les campagnes TV linéaire et Connected TV (CTV). L'attribution des visites en magasin et les canaux de messagerie tiers sont hors du périmètre de la v1.
+</Note>
+
+## Problème {#problem}
+
+Les annonceurs TV orientés performance et les agences média diffusent des dizaines de campagnes TV linéaire et CTV simultanées sur les chaînes hertziennes, l'inventaire câble et les applications de streaming. Malgré des centaines de milliers de dollars dépensés chaque semaine, la plupart des équipes ne consultent le lift web attribué que lors des rapports hebdomadaires du lundi ou de vérifications manuelles du tableau de bord.
+
+Ce décalage crée deux angles morts coûteux :
+
+- **Détection tardive des baisses :** lorsqu'une nouvelle création sous-performe, que des spots passent dans des tranches nocturnes à faible intention, qu'une chaîne déprogramme l'inventaire prévu ou qu'un pixel de page de destination tombe en panne sans bruit, les acheteurs média mettent souvent trois à cinq jours à repérer la baisse. Une part importante du budget est alors déjà dépensée.
+- **Pics de performance manqués :** lorsqu'une campagne connaît une hausse inattendue du lift attribué grâce à une création forte ou à la proximité d'un événement en direct, les acheteurs la repèrent rarement à temps pour valider l'attribution et réorienter le budget CTV flexible ou scatter vers l'inventaire gagnant.
+
+Les vérifications manuelles ne passent pas à l'échelle pour les espaces de travail d'agences qui gèrent des dizaines de comptes de marque, et les exports ponctuels vers des tableurs produisent des seuils incohérents d'une équipe de compte à l'autre.
+
+## Objectifs et hors-objectifs {#goals-and-non-goals}
+
+### Objectifs {#goals}
+
+- Détecter les baisses et pics significatifs du lift web attribué en quelques heures après la diffusion plutôt qu'en plusieurs jours.
+- Maintenir une précision élevée des alertes grâce à des seuils de volume minimum, des périodes de refroidissement anti-doublons et des contrôles de fraîcheur du pipeline.
+- Afficher le contexte de diagnostic (écart de la métrique, fenêtre d'évaluation, principales chaînes et créations contributrices) directement dans chaque alerte pour un tri en un clic.
+- Prendre en charge des règles par défaut au niveau du compte ainsi que des exceptions par campagne pour les flights phares.
+
+### Hors-objectifs {#non-goals}
+
+- **Diffusion via Slack, Microsoft Teams et webhooks personnalisés :** la v1 diffuse les alertes uniquement via le centre d'alertes de l'application et par e-mail. Les intégrations de messagerie et les webhooks sont reportés.
+- **Modifications automatiques des enchères, du rythme ou de la programmation :** les alertes informent les acheteurs média. La plateforme ne mettra pas d'achats en pause et n'appellera pas automatiquement d'API DSP/SSP externes.
+- **Lift de fréquentation et de visites en magasin :** la v1 évalue uniquement les visites web et les conversions web attribuées.
+- **Regroupement d'anomalies entre campagnes :** chaque campagne est évaluée indépendamment. Le regroupement des causes racines au niveau du portefeuille est reporté.
+- **Formules de métriques personnalisées :** les utilisateurs choisissent des métriques de lift prédéfinies au lieu d'écrire du SQL ou des expressions de ratio personnalisées.
+
+## Récits utilisateurs {#user-stories}
+
+- **Acheteur média (détection des baisses) :** en tant qu'acheteur média gérant des flights TV linéaire et CTV, je veux recevoir une alerte lorsque le lift web attribué d'une campagne passe nettement sous la référence, afin d'examiner la diffusion par création, chaîne et tranche horaire avant qu'une journée de budget supplémentaire soit dépensée.
+- **Acheteur média (capture des pics) :** en tant qu'acheteur média, je veux être averti d'un pic de lift durable afin de vérifier le signal et de réaffecter le budget vers l'inventaire le plus performant.
+- **Directeur de clientèle d'agence (gouvernance) :** en tant que directeur de clientèle supervisant plusieurs marques, je veux des seuils par défaut au niveau du compte avec des exceptions par campagne, afin que les lancements phares bénéficient d'une surveillance plus stricte sans submerger mon équipe.
+- **Analyste mesure (confiance dans le pipeline) :** en tant qu'analyste mesure, je veux que l'évaluation soit suspendue automatiquement lorsque les journaux de diffusion ACR ou les flux du pixel web dépassent leur SLA, afin que les clients ne reçoivent jamais de fausses alertes de baisse dues à un retard d'ingestion.
+- **Responsable marketing (coordination) :** en tant que responsable marketing de marque, je veux accuser réception d'une alerte ou la mettre en veille avec une courte note, afin que mes collègues sachent que quelqu'un enquête déjà.
+
+## Exigences {#requirements}
+
+Les exigences utilisent des identifiants stables afin que les ajouts et changements de périmètre apparaissent clairement dans les diffs de relecture.
+
+| ID | Priorité | Exigence |
+| --- | --- | --- |
+| `REQ-1` | `P0` | **Référence de lift glissante :** calculer une référence sur les 14 derniers jours, sur la même tranche horaire, pour le lift des visites web attribuées et le lift des conversions web de chaque campagne TV linéaire et CTV active, actualisée toutes les heures à mesure que les journaux de diffusion et les événements du pixel arrivent. |
+| `REQ-2` | `P0` | **Règles de baisse et de pic :** prendre en charge des valeurs par défaut au niveau du compte et des exceptions par campagne, déclenchées lorsque le lift observé s'écarte sous (baisse) ou au-dessus (pic) de la référence d'un pourcentage configurable (par défaut : `-25%` pour une baisse, `+40%` pour un pic) sur une fenêtre glissante de 6 heures. |
+| `REQ-3` | `P0` | **Seuil de volume minimum :** suspendre l'évaluation de toute fenêtre de campagne comptant moins de 5 diffusions de spots éligibles ou moins de 500 visites web attribuées attendues selon la référence, afin d'éviter le bruit sur les flights à faible budget ou nocturnes. |
+| `REQ-4` | `P0` | **Contrôle de fraîcheur des données :** suspendre l'évaluation des campagnes concernées dès que le flux de diffusion ACR ou le flux du pixel web de la marque dépasse son SLA de plus de 45 minutes, puis la reprendre automatiquement une fois le rattrapage terminé. |
+| `REQ-5` | `P0` | **Centre d'alertes dans l'application :** fournir une vue Alertes filtrable affichant les alertes actives, accusées et résolues, avec leur gravité (`Warning` ou `Critical`), le nom de la campagne, l'écart de lift par rapport à la référence, les principales chaînes et créations contributrices et un lien direct vers le tableau de bord d'attribution. |
+| `REQ-6` | `P1` | **Envoi par e-mail et synthèse :** envoyer des e-mails immédiats pour les alertes de baisse `Critical` et une synthèse quotidienne facultative à 8:00 AM dans le fuseau horaire de l'espace de travail récapitulant les baisses et pics `Warning`, configurable par utilisateur. |
+| `REQ-7` | `P1` | **Refroidissement et déduplication :** appliquer une période de refroidissement de 12 heures par campagne et par sens d'alerte (baisse ou pic). Si la condition persiste, mettre à jour l'alerte active avec les chiffres de lift actualisés au lieu d'envoyer des notifications en double. |
+| `REQ-8` | `P1` | **Actions du cycle de vie des alertes :** permettre aux membres autorisés de l'espace de travail d'appliquer `Acknowledge`, `Snooze` (24 heures ou 7 jours) ou `Resolve` à une alerte avec une note facultative, en enregistrant l'auteur et l'horodatage. |
+
+## Indicateurs de réussite {#success-metrics}
+
+| Indicateur | Référence actuelle | Objectif 90 jours après la GA |
+| --- | --- | --- |
+| Délai médian de détection d'une baisse de lift de campagne de 25 % ou plus | 3–5 jours (rapports hebdomadaires) | Moins de 6 heures |
+| Précision des alertes (alertes traitées ou jugées utiles par rapport aux alertes ignorées) | Non mesuré | Au moins 80 % |
+| Adoption active hebdomadaire parmi les comptes ayant 3 campagnes TV actives ou plus | 0 % | Au moins 60 % |
+| Part des fausses alertes causées par un retard d'ingestion des diffusions ou du pixel | Non mesuré | Moins de 2 % des alertes déclenchées |
+| Taux d'accusé de réception des alertes de baisse `Critical` sous 24 heures | Non mesuré | Au moins 70 % |
+
+## Questions ouvertes {#open-questions}
+
+- **`OQ-1` (Méthodologie des seuils et niveaux de gravité, Measurement Science) :** les déclencheurs par défaut doivent-ils reposer uniquement sur des écarts en pourcentage fixes (`-25%` / `+40%`), ou les associer à un seuil de significativité statistique (par exemple `z >= 2.5`) pour les petits achats régionaux DMA ? Comment définir les limites entre `Warning` et `Critical` ?
+- **`OQ-2` (Fenêtres TV linéaire et CTV, Attribution Engineering) :** les spots linéaires atteignent leur pic 5 à 10 minutes après la diffusion, alors que le lift view-through CTV s'accumule sur 24–72 heures. Faut-il des fenêtres d'évaluation et des seuils distincts par canal dès la v1, ou une fenêtre unifiée de 6 heures est-elle acceptable pour la bêta ?
+- **`OQ-3` (Campagnes sans historique et pauses de flight, Product) :** comment calculer la référence des nouvelles campagnes ayant moins de 14 jours d'historique (par exemple en se rabattant sur un benchmark de marque ou de catégorie) ? Les pauses de flight planifiées ou les changements de création doivent-ils supprimer automatiquement les alertes de baisse ?
+- **`OQ-4` (Diffusion Slack pour la bêta agences, Product & Solutions Engineering) :** deux agences pilotes ont demandé des alertes dans des canaux Slack par marque plutôt que par e-mail. Le routage de base par webhook Slack doit-il quitter les hors-objectifs pour entrer dans la v1, ou rester reporté à la v1.1 ?
+- **`OQ-5` (Permissions de l'espace de travail et heures silencieuses, Product & Security) :** quels rôles (`Viewer`, `Analyst`, `Admin`) peuvent modifier les seuils au niveau du compte et mettre des alertes en veille ? Les e-mails `Critical` immédiats nécessitent-ils des heures silencieuses configurables ?
+
+## Journal des modifications {#changelog}
+
+| Date | Auteur | Résumé |
+| --- | --- | --- |
+| 11 décembre 2026 | Maya Chen | Premier brouillon créé pour la relecture par l'ingénierie et la science de la mesure (`REQ-1`–`REQ-8`, `OQ-1`–`OQ-5`). |

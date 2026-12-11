@@ -1,0 +1,93 @@
+---
+title: "Alertas de lift de campañas"
+sidebarTitle: "Alertas de lift de campañas"
+description: "PRD de alertas automáticas cuando el lift web atribuido de una campaña de TV lineal o CTV cae o se dispara respecto a su línea base móvil."
+---
+
+| Campo | Detalles |
+| --- | --- |
+| **Responsable** | Maya Chen, Group PM, Measurement & Insights |
+| **Responsable de ingeniería** | David Okafor, Staff Engineer, Attribution Pipeline |
+| **Estado** | Borrador, en revisión |
+| **Lanzamiento previsto** | T1 de 2027 (beta cerrada) |
+| **Última actualización** | 11 de diciembre de 2026 |
+| **Fuentes vinculadas** | Linear `MEAS-410` · Slack `#proj-campaign-lift-alerts` |
+
+<Note>
+  Este PRD cubre las alertas de la v1 para el **lift de visitas web atribuidas** y el **lift de conversiones web atribuidas** en campañas de TV lineal y Connected TV (CTV). La atribución de visitas a tiendas físicas y los canales de mensajería de terceros quedan fuera del alcance de la v1.
+</Note>
+
+## Problema {#problem}
+
+Los anunciantes de TV de performance y las agencias de medios ejecutan decenas de campañas simultáneas de TV lineal y CTV en cadenas abiertas, inventario de cable y aplicaciones de streaming. Aunque invierten cientos de miles de dólares por semana, la mayoría de los equipos solo revisa el lift web atribuido en los informes semanales de los lunes o en comprobaciones manuales del panel.
+
+Ese retraso crea dos puntos ciegos costosos:
+
+- **Detección tardía de caídas:** cuando una nueva creatividad rinde por debajo de lo esperado, los spots se emiten en franjas nocturnas de baja intención, una cadena desplaza el inventario programado o un píxel de la página de destino deja de funcionar sin avisar, los compradores de medios suelen tardar entre tres y cinco días en detectar la caída. Para entonces ya se ha gastado una parte importante del presupuesto.
+- **Picos de ruptura que pasan desapercibidos:** cuando una campaña registra un aumento inesperado del lift atribuido gracias a una creatividad potente o a la adyacencia con un evento en directo, los compradores rara vez lo detectan a tiempo para validar la atribución y trasladar presupuesto flexible de CTV o de scatter al inventario ganador.
+
+Las comprobaciones manuales no escalan en espacios de trabajo de agencias que gestionan decenas de cuentas de marca, y las exportaciones improvisadas a hojas de cálculo producen umbrales incoherentes entre los equipos de cuenta.
+
+## Objetivos y objetivos excluidos {#goals-and-non-goals}
+
+### Objetivos {#goals}
+
+- Detectar caídas y picos relevantes del lift web atribuido en cuestión de horas tras la emisión, en lugar de días.
+- Mantener una alta precisión de las alertas mediante umbrales mínimos de volumen, periodos de enfriamiento para evitar duplicados y controles de actualidad del pipeline.
+- Mostrar contexto de diagnóstico (variación de la métrica, ventana de evaluación y principales cadenas y creatividades que contribuyen) directamente en cada alerta para clasificarla con un clic.
+- Admitir reglas predeterminadas a nivel de cuenta junto con anulaciones por campaña para los flights principales.
+
+### Objetivos excluidos {#non-goals}
+
+- **Entrega por Slack, Microsoft Teams y webhooks personalizados:** la v1 entrega alertas solo a través del centro de alertas de la aplicación y por correo electrónico. Las integraciones de mensajería y los webhooks se aplazan.
+- **Cambios automáticos de pujas, ritmo o programación:** las alertas informan a los compradores de medios. La plataforma no pausará compras ni llamará automáticamente a API externas de DSP/SSP.
+- **Lift de tráfico peatonal y visitas a tiendas físicas:** la v1 evalúa solo visitas web y conversiones web atribuidas.
+- **Agrupación de anomalías entre campañas:** cada campaña se evalúa de forma independiente. La agrupación de causas raíz a nivel de cartera se aplaza.
+- **Fórmulas de métricas personalizadas:** los usuarios eligen métricas de lift predefinidas en lugar de escribir SQL o expresiones de ratio personalizadas.
+
+## Historias de usuario {#user-stories}
+
+- **Comprador de medios (detección de caídas):** como comprador de medios que gestiona flights de TV lineal y CTV, quiero recibir una alerta cuando el lift web atribuido de una campaña cae bruscamente por debajo de la línea base para revisar la entrega por creatividad, cadena y franja antes de que se gaste otro día de presupuesto.
+- **Comprador de medios (captura de picos):** como comprador de medios, quiero recibir un aviso de un pico de lift sostenido para verificar la señal y reasignar presupuesto al inventario con mejor rendimiento.
+- **Director de cuentas de agencia (gobernanza):** como director de cuentas de una agencia que supervisa varias marcas, quiero umbrales predeterminados a nivel de cuenta con anulaciones por campaña para que los lanzamientos principales tengan una supervisión más estricta sin saturar a mi equipo.
+- **Analista de medición (confianza en el pipeline):** como analista de medición, quiero que la evaluación se pause automáticamente cuando los registros de emisión ACR o los flujos del píxel web incumplen el SLA, para que los clientes nunca reciban falsas alarmas de caída por retrasos en la ingesta.
+- **Responsable de marketing (coordinación):** como responsable de marketing de marca, quiero confirmar o posponer una alerta con una nota breve para que mis compañeros sepan que alguien ya está investigando.
+
+## Requisitos {#requirements}
+
+Los requisitos usan ID estables para que las nuevas incorporaciones y los cambios de alcance aparezcan con claridad en los diffs de revisión.
+
+| ID | Prioridad | Requisito |
+| --- | --- | --- |
+| `REQ-1` | `P0` | **Línea base de lift móvil:** calcular una línea base de los últimos 14 días en la misma franja para el lift de visitas web atribuidas y el lift de conversiones web por cada campaña activa de TV lineal y CTV, actualizada cada hora a medida que llegan los registros de emisión y los eventos del píxel. |
+| `REQ-2` | `P0` | **Reglas de caída y pico:** admitir valores predeterminados de cuenta y anulaciones por campaña que se activan cuando el lift observado se desvía por debajo (caída) o por encima (pico) de la línea base en un porcentaje configurable (predeterminado: `-25%` de caída, `+40%` de pico) en una ventana móvil de 6 horas. |
+| `REQ-3` | `P0` | **Umbral mínimo de volumen:** suprimir la evaluación de cualquier ventana de campaña con menos de 5 emisiones de spots válidas o menos de 500 visitas web atribuidas esperadas según la línea base, para evitar ruido en flights de bajo gasto o nocturnos. |
+| `REQ-4` | `P0` | **Control de actualidad de los datos:** pausar la evaluación de las campañas afectadas siempre que el feed de emisiones ACR o el flujo del píxel web de la marca supere su SLA en más de 45 minutos, y reanudarla automáticamente cuando termine la recarga. |
+| `REQ-5` | `P0` | **Centro de alertas en la aplicación:** ofrecer una vista de alertas filtrable con las alertas activas, confirmadas y resueltas, con su gravedad (`Warning` o `Critical`), el nombre de la campaña, la variación del lift frente a la línea base, las principales cadenas y creatividades que contribuyen y un enlace directo al panel de atribución. |
+| `REQ-6` | `P1` | **Entrega por correo electrónico y resumen:** enviar correos inmediatos para las alertas de caída `Critical` y un resumen diario opcional a las 8:00 AM en la zona horaria del espacio de trabajo con las caídas y picos `Warning`, configurable por usuario. |
+| `REQ-7` | `P1` | **Enfriamiento y deduplicación:** aplicar un periodo de enfriamiento de 12 horas por campaña y dirección de alerta (caída o pico). Si la condición persiste, actualizar el registro de la alerta activa con las cifras de lift renovadas en lugar de enviar notificaciones duplicadas. |
+| `REQ-8` | `P1` | **Acciones del ciclo de vida de las alertas:** permitir que los miembros autorizados del espacio de trabajo usen `Acknowledge`, `Snooze` (24 horas o 7 días) o `Resolve` en una alerta con una nota opcional, registrando el autor y la marca de tiempo. |
+
+## Métricas de éxito {#success-metrics}
+
+| Métrica | Valor de referencia actual | Objetivo 90 días después de la GA |
+| --- | --- | --- |
+| Tiempo medio para detectar una caída del lift de campaña del 25% o más | 3–5 días (informes semanales) | Menos de 6 horas |
+| Precisión de las alertas (alertas atendidas o valoradas como útiles frente a descartadas) | No se mide | Al menos 80% |
+| Adopción activa semanal entre cuentas con 3 o más campañas de TV activas | 0% | Al menos 60% |
+| Proporción de falsas alertas causadas por retrasos en la ingesta de emisiones o del píxel | No se mide | Menos del 2% de las alertas enviadas |
+| Tasa de confirmación de alertas de caída `Critical` en 24 horas | No se mide | Al menos 70% |
+
+## Preguntas abiertas {#open-questions}
+
+- **`OQ-1` (Metodología de umbrales y niveles de gravedad, Measurement Science):** ¿Los activadores predeterminados deben basarse solo en variaciones porcentuales fijas (`-25%` / `+40%`) o combinarse con un mínimo de significación estadística (por ejemplo, `z >= 2.5`) para compras regionales DMA más pequeñas? ¿Cómo se definen los límites entre `Warning` y `Critical`?
+- **`OQ-2` (Ventanas de TV lineal frente a CTV, Attribution Engineering):** Los spots lineales alcanzan su máximo entre 5 y 10 minutos después de la emisión, mientras que el lift view-through de CTV se acumula durante 24–72 horas. ¿Necesitamos ventanas de evaluación y umbrales separados por canal en la v1, o una ventana unificada de 6 horas es aceptable para la beta?
+- **`OQ-3` (Campañas sin historial y pausas de flight, Product):** ¿Cómo deben funcionar las líneas base para campañas nuevas con menos de 14 días de historial (por ejemplo, recurriendo a un benchmark de marca o categoría)? ¿Las pausas de flight planificadas o los cambios de creatividad deben suprimir automáticamente las alertas de caída?
+- **`OQ-4` (Entrega por Slack para la beta de agencias, Product & Solutions Engineering):** Dos agencias piloto pidieron alertas en canales de Slack por marca en lugar de correo electrónico. ¿El enrutamiento básico por webhook de Slack debe pasar de los objetivos excluidos a la v1, o seguir aplazado hasta la v1.1?
+- **`OQ-5` (Permisos del espacio de trabajo y horas de silencio, Product & Security):** ¿Qué roles (`Viewer`, `Analyst`, `Admin`) pueden editar los umbrales a nivel de cuenta y posponer alertas? ¿Los correos `Critical` inmediatos necesitan horas de silencio configurables?
+
+## Registro de cambios {#changelog}
+
+| Fecha | Autor | Resumen |
+| --- | --- | --- |
+| 11 de diciembre de 2026 | Maya Chen | Borrador inicial creado para la revisión de ingeniería y ciencia de medición (`REQ-1`–`REQ-8`, `OQ-1`–`OQ-5`). |
