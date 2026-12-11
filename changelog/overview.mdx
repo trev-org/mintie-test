@@ -1,18 +1,35 @@
 ---
 title: "Changelog"
-description: "Latest product updates from Mintie SSO"
+description: "Latest updates to Mintie Algorithms"
 ---
 
-<Update label="August 10, 2026" description="API and SDK reference documentation" tags={["Docs"]}>
+<Update label="October 28, 2026" description="Algorithm patterns and coding problems" tags={["Docs"]}>
 
 ## New features
 
-**References tab.** The docs now have a dedicated References tab with generated reference documentation for every Mintie SSO surface:
+**Algorithm guides.** The docs now cover practical TypeScript algorithm patterns. The [Algorithm patterns](/algorithms/hash-maps) section has nine pattern pages (hash maps, stacks, two pointers, binary search, linked lists, tree traversal, graph traversal, dynamic programming, and greedy scans), plus a [complexity analysis](/algorithms/complexity-analysis) guide.
 
-- **REST API** — endpoint pages generated from the OpenAPI specification, covering connections and sessions, with an interactive playground for trying requests.
-- **WebSocket events** — channel and message reference generated from the AsyncAPI specification, covering provisioning and session events with example payloads and a connectable playground.
-- **GraphQL API** — query, mutation, and type pages generated from the GraphQL schema, with linked types and example operations.
-- **TypeScript SDK** — class and method reference for the `@mintie/sso` SDK, generated from TypeDoc output and kept in sync with the SDK repository on every docs build.
+**Coding problems.** Ten problem pages, from [Two Sum](/problems/two-sum) to [Maximum Subarray](/problems/maximum-subarray), each with algorithm steps, examples, edge cases, complexity, and a tested TypeScript solution.
+
+## Updates
+
+**Missing-target example for Binary Search.** The [Binary Search](/problems/binary-search) problem now includes an example that returns `-1` when the target is absent.
+
+</Update>
+
+<Update label="October 28, 2026" description="Algorithm guides in Spanish and French" tags={["Docs"]}>
+
+## Updates
+
+**Algorithm guides in Spanish and French.** Every pattern and problem page is available in [Spanish](/es/index) and [French](/fr/index). Use the language switcher in the navigation bar to change languages. Code samples stay in TypeScript as written.
+
+</Update>
+
+<Update label="September 28, 2026" description="References tab" tags={["Docs"]}>
+
+## New features
+
+**References tab.** The References tab collects generated reference documentation in one place, with a dropdown for each format: OpenAPI, AsyncAPI, GraphQL, TypeScript SDK, Python SDK, and .NET SDK. The References tab is available in English.
 
 </Update>
 
@@ -33,71 +50,5 @@ description: "Latest product updates from Mintie SSO"
 - **Copy MCP install command** — copy the `npx add-mcp` command to add the Mintie docs MCP server to your AI tools.
 - **Download API spec** — download the OpenAPI specification from any API reference page.
 - **Download PDF** — save the current page as a PDF for offline reading.
-
-</Update>
-
-<Update label="May 3, 2026" description="Self-serve SSO admin UI and dedicated connectors" tags={["Release"]}>
-
-## New features
-
-**Self-serve SSO admin UI.** Org admins can now manage identity providers end-to-end from **Settings → Auth → SSO** — no support ticket required. Connect a provider, view connection health, and toggle enforcement from one page. See [Enable SSO](/setup/enable-sso).
-
-**Dedicated Okta connector.** Connect Okta by pasting a metadata URL or uploading metadata XML. Replaces the manual generic-SAML path. See [Okta setup](/setup/okta).
-
-**Dedicated Google Workspace connector.** Connect Google Workspace with an OAuth admin flow — enter your primary domain and approve the SSO and Directory Sync scopes as a super-admin. See [Google Workspace setup](/setup/google-workspace).
-
-**Test sign-in.** Run a real round-trip against your IdP from the SSO settings page before enforcing SSO. Failures surface the exact reason so you can fix misconfigurations on the spot. See [Run a test sign-in](/setup/enable-sso#run-a-test-sign-in).
-
-**Self-serve disconnect.** Tear down an IdP connection from the admin UI. Existing sessions stay active until they expire; new SSO sign-ins are rejected immediately. See [Disconnect a provider](/setup/enable-sso#disconnect-a-provider).
-
-## Updates
-
-**Connection health at a glance.** The SSO settings page now shows a status badge (`Active`, `Awaiting verification`, `Disconnected`), the connection ID, and the timestamp and result of your most recent test sign-in.
-
-**Require SSO confirmation modal.** Enabling org-wide SSO now opens a confirmation modal that explains session-migration consequences before any change happens. The toggle stays disabled until an IdP is connected. See [Require SSO for your org](/setup/enable-sso#require-sso-for-your-org).
-
-**Admin API for SSO automation.** The endpoints behind the settings page are documented for server-to-server automation, including connect, status, test, require, and disconnect calls. See the [admin API reference](/setup/enable-sso#admin-api-reference).
-
-</Update>
-
-<Update label="April 29, 2026" description="Documentation in Spanish and French" tags={["Docs"]}>
-
-## Updates
-
-**Documentation now available in Spanish and French.** Use the language switcher in the navigation bar to read the full docs in [Spanish](/es/introduction) or [French](/fr/introduction).
-
-</Update>
-
-<Update label="April 29, 2026" description="Mintie SSO general availability" tags={["Release"]}>
-
-## New features
-
-**Enterprise single sign-on.** Replace password login with your existing identity provider. Sign-in is gated per organization by the `sso_enabled` flag — your account team flips it when you're ready. See [how SSO works](/concepts/how-sso-works).
-
-**Email-first sign-in.** Users enter their email on the login screen and are routed to your IdP automatically. Read more in [sign-in experience](/setup/sign-in-experience).
-
-**Okta and Google Workspace providers.** Connect your IdP using the dedicated guides for [Okta](/setup/okta) and [Google Workspace](/setup/google-workspace), or use the [generic SAML / OIDC](/setup/generic-saml) flow for any other provider.
-
-**Identity linking.** Each user is now linked 1:1 to an external IdP identity, so the same person stays the same person across login methods. See [identity linking](/concepts/identity-linking).
-
-**SCIM 2.0 provisioning.** Provision and deprovision users automatically from your IdP. Details in [SCIM provisioning](/provisioning/scim).
-
-**Just-in-time provisioning.** New users are created on first SSO sign-in, no pre-sync required. See [JIT provisioning](/provisioning/jit).
-
-**Admin UI for SSO config.** Configure your IdP connection, run a test sign-in, and enforce SSO from **Settings → Auth → SSO** in the dashboard. Walkthrough in the [quickstart](/quickstart).
-
-**SSO-aware API keys.** API keys are now tied to your IdP identity and are revoked when the user is deprovisioned. See [API keys](/api-and-keys/api-keys).
-
-**Step-up MFA.** Sensitive actions can require a fresh MFA challenge even within an active session. See [step-up MFA](/security/mfa).
-
-**Audit log.** Track every authentication event — sign-ins, SSO enforcement changes, SCIM updates, and API key activity. See [audit logs](/security/audit-logs).
-
-## Updates
-
-**Session migration on enforcement.** When you flip **Require SSO**, active password sessions are migrated to SSO within minutes instead of being abruptly terminated. Background details in [sessions](/concepts/sessions).
-
-**Migration emails.** Mintie now automatically emails password users at T-30, T-7, and T-1 days before their password stops working. See [user comms](/migration/user-comms) and the full [migration timeline](/migration/timeline).
-
-**Per-org feature flag.** SSO rolls out organization by organization via the `sso_enabled` flag, so you can pilot with one org before enabling the rest. See [feature flags](/concepts/feature-flags).
 
 </Update>

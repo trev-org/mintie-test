@@ -1,18 +1,35 @@
 ---
 title: "Registro de cambios"
-description: "Últimas actualizaciones de producto de Mintie SSO"
+description: "Últimas actualizaciones de Mintie Algorithms"
 ---
 
-<Update label="10 de agosto de 2026" description="Documentación de referencia de API y SDK" tags={["Documentación"]}>
+<Update label="28 de octubre de 2026" description="Patrones de algoritmos y problemas de programación" tags={["Documentación"]}>
 
 ## Nuevas funciones
 
-**Pestaña References.** La documentación ahora tiene una pestaña References dedicada con documentación de referencia generada para cada superficie de Mintie SSO:
+**Guías de algoritmos.** La documentación ahora cubre patrones prácticos de algoritmos en TypeScript. La sección [Patrones de algoritmos](/es/algorithms/hash-maps) tiene nueve páginas de patrones (mapas hash, pilas, dos punteros, búsqueda binaria, listas enlazadas, recorrido de árboles, recorrido de grafos, programación dinámica y recorridos voraces), además de una guía de [análisis de complejidad](/es/algorithms/complexity-analysis).
 
-- **API REST**: páginas de endpoints generadas a partir de la especificación OpenAPI, que cubren conexiones y sesiones, con un playground interactivo para probar solicitudes.
-- **Eventos WebSocket**: referencia de canales y mensajes generada a partir de la especificación AsyncAPI, que cubre eventos de aprovisionamiento y de sesión con cargas de ejemplo y un playground con conexión.
-- **API GraphQL**: páginas de consultas, mutaciones y tipos generadas a partir del esquema GraphQL, con tipos enlazados y operaciones de ejemplo.
-- **SDK de TypeScript**: referencia de clases y métodos del SDK `@mintie/sso`, generada a partir de la salida de TypeDoc y sincronizada con el repositorio del SDK en cada compilación de la documentación.
+**Problemas de programación.** Diez páginas de problemas, desde [Suma de dos números](/es/problems/two-sum) hasta [Subarreglo máximo](/es/problems/maximum-subarray), cada una con los pasos del algoritmo, ejemplos, casos límite, complejidad y una solución en TypeScript probada.
+
+## Actualizaciones
+
+**Ejemplo de objetivo ausente en Búsqueda binaria.** El problema [Búsqueda binaria](/es/problems/binary-search) ahora incluye un ejemplo que devuelve `-1` cuando el objetivo no está presente.
+
+</Update>
+
+<Update label="28 de octubre de 2026" description="Guías de algoritmos en español y francés" tags={["Documentación"]}>
+
+## Actualizaciones
+
+**Guías de algoritmos en español y francés.** Todas las páginas de patrones y problemas están disponibles en [español](/es/index) y [francés](/fr/index). Usa el selector de idioma de la barra de navegación para cambiar de idioma. Los ejemplos de código se mantienen en TypeScript tal como están escritos.
+
+</Update>
+
+<Update label="28 de septiembre de 2026" description="Pestaña References" tags={["Documentación"]}>
+
+## Nuevas funciones
+
+**Pestaña References.** La pestaña References reúne documentación de referencia generada en un solo lugar, con un menú desplegable para cada formato: OpenAPI, AsyncAPI, GraphQL, SDK de TypeScript, SDK de Python y SDK de .NET. La pestaña References está disponible en inglés.
 
 </Update>
 
@@ -33,71 +50,5 @@ description: "Últimas actualizaciones de producto de Mintie SSO"
 - **Copiar comando de instalación de MCP**: copia el comando `npx add-mcp` para añadir el servidor MCP de la documentación de Mintie a tus herramientas de IA.
 - **Descargar especificación de la API**: descarga la especificación OpenAPI desde cualquier página de referencia de la API.
 - **Descargar PDF**: guarda la página actual como PDF para leerla sin conexión.
-
-</Update>
-
-<Update label="3 de mayo de 2026" description="UI de administración SSO autoservicio y conectores dedicados" tags={["Lanzamiento"]}>
-
-## Nuevas funciones
-
-**UI de administración SSO autoservicio.** Los administradores de la organización ahora pueden gestionar proveedores de identidad de principio a fin desde **Settings → Auth → SSO**, sin necesidad de tickets de soporte. Conecta un proveedor, consulta el estado de la conexión y activa o desactiva la exigencia de SSO desde una sola página. Consulta [Habilitar SSO](/es/setup/enable-sso).
-
-**Conector dedicado de Okta.** Conecta Okta pegando una URL de metadatos o subiendo el XML de metadatos. Sustituye el flujo manual de SAML genérico. Consulta [Configuración de Okta](/es/setup/okta).
-
-**Conector dedicado de Google Workspace.** Conecta Google Workspace con un flujo OAuth de administrador: introduce tu dominio principal y aprueba los permisos de SSO y Directory Sync como superadministrador. Consulta [Configuración de Google Workspace](/es/setup/google-workspace).
-
-**Prueba de inicio de sesión.** Ejecuta un recorrido real contra tu IdP desde la página de configuración de SSO antes de exigir SSO. Los fallos muestran el motivo exacto para que corrijas la configuración al momento. Consulta [Habilitar SSO](/es/setup/enable-sso).
-
-**Desconexión autoservicio.** Elimina la conexión con un IdP desde la UI de administración. Las sesiones existentes permanecen activas hasta expirar; los nuevos inicios de sesión SSO se rechazan de inmediato. Consulta [Habilitar SSO](/es/setup/enable-sso).
-
-## Actualizaciones
-
-**Estado de la conexión de un vistazo.** La página de configuración de SSO ahora muestra una insignia de estado (`Active`, `Awaiting verification`, `Disconnected`), el ID de la conexión y la marca de tiempo y el resultado de tu prueba de inicio de sesión más reciente.
-
-**Modal de confirmación para exigir SSO.** Activar SSO para toda la organización ahora abre un modal de confirmación que explica las consecuencias de la migración de sesiones antes de aplicar cambios. El interruptor permanece deshabilitado hasta que haya un IdP conectado. Consulta [Habilitar SSO](/es/setup/enable-sso).
-
-**API de administración para automatizar SSO.** Los endpoints detrás de la página de configuración están documentados para automatización servidor a servidor, incluidas las llamadas de conexión, estado, prueba, exigencia y desconexión. Consulta [Habilitar SSO](/es/setup/enable-sso).
-
-</Update>
-
-<Update label="29 de abril de 2026" description="Documentación en español y francés" tags={["Documentación"]}>
-
-## Actualizaciones
-
-**La documentación ya está disponible en español y francés.** Usa el selector de idioma en la barra de navegación para leer toda la documentación en [español](/es/introduction) o [francés](/fr/introduction).
-
-</Update>
-
-<Update label="29 de abril de 2026" description="Disponibilidad general de Mintie SSO" tags={["Lanzamiento"]}>
-
-## Nuevas funciones
-
-**Inicio de sesión único empresarial.** Reemplaza el inicio de sesión con contraseña por tu proveedor de identidad existente. El inicio de sesión se habilita por organización con el flag `sso_enabled`; tu equipo de cuenta lo activa cuando estés listo. Consulta [cómo funciona SSO](/es/concepts/how-sso-works).
-
-**Inicio de sesión basado en correo electrónico.** Los usuarios introducen su correo electrónico en la pantalla de inicio de sesión y se enrutan automáticamente a tu IdP. Lee más en [experiencia de inicio de sesión](/es/setup/sign-in-experience).
-
-**Proveedores Okta y Google Workspace.** Conecta tu IdP con las guías dedicadas para [Okta](/es/setup/okta) y [Google Workspace](/es/setup/google-workspace), o usa el flujo [SAML / OIDC genérico](/es/setup/generic-saml) para cualquier otro proveedor.
-
-**Vinculación de identidad.** Cada usuario ahora se vincula 1:1 con una identidad externa del IdP, por lo que la misma persona se mantiene como la misma persona entre métodos de inicio de sesión. Consulta [vinculación de identidad](/es/concepts/identity-linking).
-
-**Aprovisionamiento SCIM 2.0.** Aprovisiona y desaprovisiona usuarios automáticamente desde tu IdP. Detalles en [aprovisionamiento SCIM](/es/provisioning/scim).
-
-**Aprovisionamiento just-in-time.** Los usuarios nuevos se crean en el primer inicio de sesión SSO, sin sincronización previa. Consulta [aprovisionamiento JIT](/es/provisioning/jit).
-
-**UI de administración para configuración SSO.** Configura tu conexión IdP, ejecuta una prueba de inicio de sesión y exige SSO desde **Settings → Auth → SSO** en el dashboard. Revisa el recorrido en la [guía rápida](/es/quickstart).
-
-**Claves de API compatibles con SSO.** Las claves de API ahora se vinculan a tu identidad IdP y se revocan cuando el usuario se desaprovisiona. Consulta [claves de API](/es/api-and-keys/api-keys).
-
-**MFA step-up.** Las acciones sensibles pueden requerir un desafío MFA reciente incluso dentro de una sesión activa. Consulta [MFA step-up](/es/security/mfa).
-
-**Registro de auditoría.** Registra cada evento de autenticación: inicios de sesión, cambios de exigencia de SSO, actualizaciones SCIM y actividad de claves de API. Consulta [registros de auditoría](/es/security/audit-logs).
-
-## Actualizaciones
-
-**Migración de sesiones al exigir SSO.** Cuando activas **Require SSO**, las sesiones de contraseña activas se migran a SSO en minutos en lugar de terminar abruptamente. Más detalles en [sesiones](/es/concepts/sessions).
-
-**Correos de migración.** Mintie ahora envía correos automáticamente a usuarios con contraseña en T-30, T-7 y T-1 días antes de que su contraseña deje de funcionar. Consulta [comunicaciones a usuarios](/es/migration/user-comms) y la [línea de tiempo de migración](/es/migration/timeline).
-
-**Feature flag por organización.** SSO se despliega organización por organización con el flag `sso_enabled`, para que puedas probarlo con una organización antes de habilitarlo para el resto. Consulta [feature flags](/es/concepts/feature-flags).
 
 </Update>
