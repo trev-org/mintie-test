@@ -15,13 +15,13 @@ Determine whether every opening bracket is closed in the correct order.
 ## Algorithm
 
 <Steps>
-  <Step title="Step 1">
+  <Step title="Push openers">
     Push each opening bracket onto a stack.
   </Step>
-  <Step title="Step 2">
+  <Step title="Match each closer">
     For a closing bracket, pop the stack and compare it with the required opener.
   </Step>
-  <Step title="Step 3">
+  <Step title="Check the final stack">
     The string is valid only when every comparison succeeds and the stack ends empty.
   </Step>
 </Steps>
