@@ -1,0 +1,54 @@
+---
+title: "Especificaciones de producto"
+sidebarTitle: "Descripción general"
+description: "Documentos de requisitos de producto vivos, a cargo del equipo de producto y mantenidos al día desde Slack y Linear."
+---
+
+Esta sección reúne los documentos de requisitos de producto (PRD) activos del equipo de producto. Cada especificación es la única fuente de verdad sobre el alcance, los requisitos funcionales, las métricas de éxito y las decisiones pendientes para los equipos de producto, ingeniería, ciencia de medición y comercialización.
+
+## Cómo se mantienen al día las especificaciones {#how-specs-stay-current}
+
+Las especificaciones de producto de este repositorio se mantienen como documentos vivos, no como instantáneas estáticas del lanzamiento.
+
+<Steps>
+  <Step title="Las decisiones se toman en Slack y Linear">
+    Ingenieros, analistas, product managers y equipos de clientes plantean casos
+    límite, ajustes de alcance y comentarios de clientes en los canales de Slack
+    y las incidencias de Linear vinculados.
+  </Step>
+  <Step title="Mintlify propone actualizaciones estructuradas">
+    Mintlify Automations y Autopilot siguen el nuevo contexto de esos hilos e
+    incidencias y redactan cambios concretos en el PRD correspondiente: añaden
+    nuevos ID de requisitos, actualizan las preguntas abiertas y registran una
+    entrada en el registro de cambios.
+  </Step>
+  <Step title="Producto revisa y aprueba en el editor web">
+    Los product managers revisan cada cambio propuesto directamente en el editor
+    web de Mintlify, ajustan la redacción si hace falta y aprueban las
+    actualizaciones sin usar Git.
+  </Step>
+</Steps>
+
+## Especificaciones activas {#active-specs}
+
+<CardGroup cols={2}>
+  <Card title="Alertas de lift de campañas" icon="bell" href="/es/product-specs/campaign-lift-alerts">
+    Notificaciones automáticas cuando el lift web atribuido de una campaña de TV
+    lineal o CTV cae o se dispara frente a su línea base móvil.
+  </Card>
+</CardGroup>
+
+## Convenciones de las especificaciones {#spec-conventions}
+
+Cada PRD de esta sección sigue una estructura coherente para que las actualizaciones automáticas generen cambios limpios y fáciles de revisar:
+
+- **ID de requisitos estables** (`REQ-1`, `REQ-2`, …) con prioridad explícita (`P0`, `P1`, `P2`), para que los nuevos requisitos se añadan sin renumerar las filas anteriores.
+- **Objetivos excluidos explícitos** que delimitan con claridad el alcance de la v1 y hacen visible cualquier ampliación de alcance durante la revisión.
+- **Preguntas abiertas con seguimiento** (`OQ-1`, `OQ-2`, …) asignadas a responsables hasta que se resuelven en requisitos.
+- **Registro de cambios continuo** que resume quién cambió qué y cuándo.
+
+<Info>
+  ¿Tienes contexto que afecta a una especificación activa? Compártelo en el canal
+  de Slack o el proyecto de Linear vinculado al PRD para que Mintlify proponga una
+  actualización que revisará el responsable de la especificación.
+</Info>
