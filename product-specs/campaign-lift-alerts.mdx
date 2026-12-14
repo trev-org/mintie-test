@@ -10,7 +10,7 @@ description: "PRD for automated alerts when a linear TV or CTV campaign's attrib
 | **Engineering lead** | David Okafor, Staff Engineer — Attribution Pipeline |
 | **Status** | Draft — In review |
 | **Target release** | Q1 2027 (Closed Beta) |
-| **Last updated** | December 11, 2026 |
+| **Last updated** | December 14, 2026 |
 | **Linked sources** | Linear `MEAS-410` · Slack `#proj-campaign-lift-alerts` |
 
 <Note>
@@ -66,7 +66,9 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 | `REQ-5` | `P0` | **In-app alert center:** Provide a filterable Alerts view showing active, acknowledged, and resolved alerts with severity (`Warning` or `Critical`), campaign name, lift delta vs. baseline, top contributing networks and creatives, and a deep link to the attribution dashboard. |
 | `REQ-6` | `P1` | **Email delivery and digest:** Send immediate emails for `Critical` drop alerts and an optional 8:00 AM workspace-timezone daily digest summarizing `Warning` drops and spikes, configurable per user. |
 | `REQ-7` | `P1` | **Cooldown and deduplication:** Enforce a 12-hour cooldown per campaign and alert direction (drop vs. spike); if the condition persists, update the active alert record with refreshed lift figures instead of sending duplicate notifications. |
-| `REQ-8` | `P1` | **Alert lifecycle actions:** Allow authorized workspace members to `Acknowledge`, `Snooze` (24 hours or 7 days), or `Resolve` an alert with an optional note, recording actor and timestamp. |
+| `REQ-8` | `P1` | **Alert lifecycle actions:** Allow authorized workspace members, including `Viewer` roles, to `Acknowledge` or `Snooze` (24 hours or 7 days) an alert, and to `Resolve` an alert with an optional note, recording actor and timestamp. |
+| `REQ-9` | `P1` | **Workspace quiet hours:** Support a workspace-level quiet-hours window (default: 10:00 PM to 7:00 AM in the workspace timezone). During quiet hours, hold `Warning` alert notifications until the next 8:00 AM daily digest. `Critical` alerts always break through quiet hours and send immediately. |
+| `REQ-10` | `P0` | **Configuration permissions:** Only Workspace Admins can edit alert thresholds (account defaults and per-campaign overrides) and quiet-hours windows. `Viewer` roles can acknowledge or snooze alerts but cannot change alert configuration. |
 
 ## Success metrics
 
@@ -84,10 +86,11 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 - **`OQ-2` (Linear TV vs. CTV windows — Attribution Engineering):** Linear spots peak within 5–10 minutes of airing, while CTV view-through lift accrues over 24–72 hours. Do we need separate evaluation windows and thresholds per channel in v1, or is one unified 6-hour window acceptable for beta?
 - **`OQ-3` (Cold-start campaigns and flight pauses — Product):** How should baselines work for new campaigns with under 14 days of history (e.g., falling back to a brand or category benchmark), and should planned flight pauses or creative swaps suppress drop alerts automatically?
 - **`OQ-4` (Slack delivery for agency beta — Product & Solutions Engineering):** Two pilot agencies requested per-brand Slack channel alerts instead of email. Should basic Slack webhook routing move out of non-goals into v1, or remain deferred to v1.1?
-- **`OQ-5` (Workspace permissions and quiet hours — Product & Security):** Which roles (`Viewer`, `Analyst`, `Admin`) can edit account-level thresholds and snooze alerts, and do immediate `Critical` emails need configurable quiet hours?
+- **`OQ-5` (Workspace permissions and quiet hours — Product & Security):** ~~Which roles (`Viewer`, `Analyst`, `Admin`) can edit account-level thresholds and snooze alerts, and do immediate `Critical` emails need configurable quiet hours?~~ **Resolved (Dec 14, 2026):** Add workspace-level quiet hours (default 10:00 PM to 7:00 AM workspace time) that hold `Warning` alerts until the next 8:00 AM digest, while `Critical` alerts always break through immediately. Only Workspace Admins can edit thresholds or quiet-hours windows. `Viewer` roles can acknowledge or snooze. See `REQ-8`, `REQ-9`, and `REQ-10`.
 
 ## Changelog
 
 | Date | Author | Summary |
 | --- | --- | --- |
 | Dec 11, 2026 | Maya Chen | Initial draft created for engineering and measurement science review (`REQ-1`–`REQ-8`, `OQ-1`–`OQ-5`). |
+| Dec 14, 2026 | Trevor (via Slack `#campaign-lift-alerts`) | Resolved `OQ-5`: added `REQ-9` (workspace quiet hours with `Critical` break-through) and `REQ-10` (Admin-only threshold and quiet-hours editing), and updated `REQ-8` so `Viewer` roles can acknowledge or snooze. |
