@@ -10,11 +10,11 @@ description: "PRD for automated alerts when a linear TV or CTV campaign's attrib
 | **Engineering lead** | David Okafor, Staff Engineer — Attribution Pipeline |
 | **Status** | Draft — In review |
 | **Target release** | Q1 2027 (Closed Beta) |
-| **Last updated** | December 11, 2026 |
+| **Last updated** | December 14, 2026 |
 | **Linked sources** | Linear `MEAS-410` · Slack `#proj-campaign-lift-alerts` |
 
 <Note>
-  This PRD covers v1 alerting for **attributed web visit lift** and **attributed web conversion lift** across linear TV and Connected TV (CTV) campaigns. Offline store-visit attribution and third-party messaging channels are currently out of scope for v1.
+  This PRD covers v1 alerting for **attributed web visit lift** and **attributed web conversion lift** across linear TV and Connected TV (CTV) campaigns. Alerts are delivered through the in-app alert center, email, and Slack. Offline store-visit attribution, Microsoft Teams, and custom webhooks are currently out of scope for v1.
 </Note>
 
 ## Problem
@@ -39,7 +39,7 @@ Manual checks do not scale across agency workspaces managing dozens of brand acc
 
 ### Non-goals
 
-- **Slack, Microsoft Teams, and custom webhook delivery:** v1 delivers alerts only through the in-app alert center and email. Messaging integrations and webhooks are deferred.
+- **Microsoft Teams and custom webhook delivery:** v1 delivers alerts through the in-app alert center, email, and Slack (`REQ-10`). Teams and custom webhook integrations are deferred.
 - **Automated bid, pacing, or flighting changes:** Alerts inform media buyers; the platform will not pause buys or call external DSP/SSP APIs automatically.
 - **Offline foot-traffic and store-visit lift:** v1 evaluates attributed web visits and web conversions only.
 - **Cross-campaign anomaly clustering:** Each campaign is evaluated independently; portfolio-level root-cause grouping is deferred.
@@ -60,13 +60,17 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 | ID | Priority | Requirement |
 | --- | --- | --- |
 | `REQ-1` | `P0` | **Rolling lift baseline:** Compute a trailing 14-day same-daypart baseline for attributed web visit lift and web conversion lift per active linear TV and CTV campaign, refreshed hourly as airing logs and pixel events land. |
-| `REQ-2` | `P0` | **Drop and spike rules:** Support account defaults and per-campaign overrides triggering when observed lift deviates below (drop) or above (spike) baseline by a configurable percentage (default: `-25%` drop, `+40%` spike) across a rolling 6-hour window. |
+| `REQ-2` | `P0` | **Drop and spike rules:** Support account defaults and per-campaign overrides triggering when observed lift deviates below (drop) or above (spike) baseline across a rolling 6-hour window. Each rule evaluates against the two severity tiers defined in `REQ-9` instead of a single percentage threshold. |
 | `REQ-3` | `P0` | **Minimum volume guardrail:** Suppress evaluation for any campaign window with fewer than 5 qualifying spot airings or fewer than 500 baseline-expected attributed web visits, preventing noise on low-spend or overnight flights. |
 | `REQ-4` | `P0` | **Data freshness gate:** Pause evaluation for affected campaigns whenever either the ACR airing feed or the brand's web-pixel stream lags its SLA by more than 45 minutes, resuming automatically once backfill completes. |
 | `REQ-5` | `P0` | **In-app alert center:** Provide a filterable Alerts view showing active, acknowledged, and resolved alerts with severity (`Warning` or `Critical`), campaign name, lift delta vs. baseline, top contributing networks and creatives, and a deep link to the attribution dashboard. |
 | `REQ-6` | `P1` | **Email delivery and digest:** Send immediate emails for `Critical` drop alerts and an optional 8:00 AM workspace-timezone daily digest summarizing `Warning` drops and spikes, configurable per user. |
 | `REQ-7` | `P1` | **Cooldown and deduplication:** Enforce a 12-hour cooldown per campaign and alert direction (drop vs. spike); if the condition persists, update the active alert record with refreshed lift figures instead of sending duplicate notifications. |
-| `REQ-8` | `P1` | **Alert lifecycle actions:** Allow authorized workspace members to `Acknowledge`, `Snooze` (24 hours or 7 days), or `Resolve` an alert with an optional note, recording actor and timestamp. |
+| `REQ-8` | `P1` | **Alert lifecycle actions:** Allow authorized workspace members to `Acknowledge`, `Snooze` (24 hours or 7 days), or `Resolve` an alert with an optional note, recording actor and timestamp. `Viewer` roles can `Acknowledge` and `Snooze` alerts but cannot `Resolve` them. |
+| `REQ-9` | `P0` | **Significance-based severity tiers:** Assign alert severity using both statistical significance and magnitude of deviation from baseline. `Warning` triggers at `p < 0.05` with at least a `20%` drop or `30%` spike. `Critical` triggers at `p < 0.01` with at least a `30%` drop or `50%` spike. Both tiers respect the rolling 6-hour window (`REQ-2`) and the minimum-volume guardrail (`REQ-3`). |
+| `REQ-10` | `P1` | **Slack delivery:** Allow each agency account to connect one Slack channel via OAuth and receive real-time alert cards with `Acknowledge` and `Snooze` buttons that apply the same lifecycle actions as `REQ-8`. |
+| `REQ-11` | `P1` | **Workspace quiet hours:** Support a workspace-level quiet-hours window (default: 10:00 PM to 7:00 AM in the workspace timezone). During quiet hours, hold `Warning` alert notifications until the next 8:00 AM daily digest. `Critical` alerts always break through quiet hours and send immediately. |
+| `REQ-12` | `P0` | **Configuration permissions:** Only Workspace Admins can edit alert thresholds (account defaults and per-campaign overrides) and quiet-hours windows. `Viewer` roles can `Acknowledge` or `Snooze` alerts but cannot change alert configuration. |
 
 ## Success metrics
 
@@ -80,14 +84,18 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 
 ## Open questions
 
-- **`OQ-1` (Threshold methodology and severity tiers — Measurement Science):** Should default triggers rely solely on fixed percentage deltas (`-25%` / `+40%`), or pair them with a statistical significance floor (for example, `z >= 2.5`) for smaller regional DMA buys? How should `Warning` vs. `Critical` cutoffs be defined?
+- **`OQ-1` (Threshold methodology and severity tiers — Measurement Science):** ~~Should default triggers rely solely on fixed percentage deltas (`-25%` / `+40%`), or pair them with a statistical significance floor (for example, `z >= 2.5`) for smaller regional DMA buys? How should `Warning` vs. `Critical` cutoffs be defined?~~ **Resolved (Dec 14, 2026, Trevor):** Ship two severity tiers based on statistical significance instead of a single threshold. `Warning` triggers at `p < 0.05` with at least a `20%` drop or `30%` spike. `Critical` triggers at `p < 0.01` with at least a `30%` drop or `50%` spike. Both tiers respect the 6-hour rolling window and minimum-volume floor. See `REQ-2` and `REQ-9`.
 - **`OQ-2` (Linear TV vs. CTV windows — Attribution Engineering):** Linear spots peak within 5–10 minutes of airing, while CTV view-through lift accrues over 24–72 hours. Do we need separate evaluation windows and thresholds per channel in v1, or is one unified 6-hour window acceptable for beta?
 - **`OQ-3` (Cold-start campaigns and flight pauses — Product):** How should baselines work for new campaigns with under 14 days of history (e.g., falling back to a brand or category benchmark), and should planned flight pauses or creative swaps suppress drop alerts automatically?
-- **`OQ-4` (Slack delivery for agency beta — Product & Solutions Engineering):** Two pilot agencies requested per-brand Slack channel alerts instead of email. Should basic Slack webhook routing move out of non-goals into v1, or remain deferred to v1.1?
-- **`OQ-5` (Workspace permissions and quiet hours — Product & Security):** Which roles (`Viewer`, `Analyst`, `Admin`) can edit account-level thresholds and snooze alerts, and do immediate `Critical` emails need configurable quiet hours?
+- **`OQ-4` (Slack delivery for agency beta — Product & Solutions Engineering):** ~~Two pilot agencies requested per-brand Slack channel alerts instead of email. Should basic Slack webhook routing move out of non-goals into v1, or remain deferred to v1.1?~~ **Resolved (Dec 14, 2026, Trevor):** Slack delivery moves into v1 after confirmation with agency partners. Each agency account connects one Slack channel via OAuth and receives real-time alert cards with `Acknowledge` and `Snooze` buttons. Microsoft Teams remains out of scope. See `REQ-10`.
+- **`OQ-5` (Workspace permissions and quiet hours — Product & Security):** ~~Which roles (`Viewer`, `Analyst`, `Admin`) can edit account-level thresholds and snooze alerts, and do immediate `Critical` emails need configurable quiet hours?~~ **Resolved (Dec 14, 2026, Trevor):** Add workspace-level quiet hours (default 10:00 PM to 7:00 AM in the workspace timezone) that hold `Warning` alerts until the next 8:00 AM digest, while `Critical` alerts always break through. Only Workspace Admins can edit thresholds and quiet-hours windows. `Viewer` roles can `Acknowledge` and `Snooze`. See `REQ-8`, `REQ-11`, and `REQ-12`.
+  - **Still open:** `Analyst` permissions are TBD.
 
 ## Changelog
 
 | Date | Author | Summary |
 | --- | --- | --- |
 | Dec 11, 2026 | Maya Chen | Initial draft created for engineering and measurement science review (`REQ-1`–`REQ-8`, `OQ-1`–`OQ-5`). |
+| Dec 14, 2026 | Trevor | Resolved `OQ-1` (Slack `#campaign-lift-alerts`): replaced the single percentage threshold with significance-based `Warning` (`p < 0.05`, 20% drop / 30% spike) and `Critical` (`p < 0.01`, 30% drop / 50% spike) tiers. Updated `REQ-2` and added `REQ-9`. |
+| Dec 14, 2026 | Trevor | Resolved `OQ-4` (Slack `#campaign-lift-alerts`): added `REQ-10` (Slack delivery via OAuth with `Acknowledge` and `Snooze` alert cards) and removed Slack from Non-goals. Teams stays out of scope. |
+| Dec 14, 2026 | Trevor | Resolved `OQ-5` (Slack `#campaign-lift-alerts`): added `REQ-11` (workspace quiet hours with `Critical` break-through) and `REQ-12` (Admin-only threshold and quiet-hours editing), and clarified in `REQ-8` that `Viewer` roles can `Acknowledge` and `Snooze` but not `Resolve`. |
