@@ -10,11 +10,11 @@ description: "PRD for automated alerts when a linear TV or CTV campaign's attrib
 | **Engineering lead** | David Okafor, Staff Engineer — Attribution Pipeline |
 | **Status** | Approved |
 | **Target release** | Q1 2027 (Closed Beta) |
-| **Last updated** | December 14, 2026 |
-| **Linked sources** | Linear `MEAS-410` · Slack `#proj-campaign-lift-alerts` |
+| **Last updated** | December 15, 2026 |
+| **Linked sources** | Linear `MEAS-410` · Linear `MIN-32`, `MIN-33`, `MIN-34` · Slack `#proj-campaign-lift-alerts` |
 
 <Note>
-  This PRD covers v1 alerting for **attributed web visit lift** and **attributed web conversion lift** across linear TV and Connected TV (CTV) campaigns. Alerts are delivered through the in-app alert center, email, and Slack. Offline store-visit attribution, Microsoft Teams, and custom webhooks are currently out of scope for v1.
+  This PRD covers v1 alerting for **attributed web visit lift** and **attributed web conversion lift** across linear TV and Connected TV (CTV) campaigns. Alerts are delivered through the in-app alert center, email, Slack, and custom webhooks. Offline store-visit attribution and Microsoft Teams are currently out of scope for v1.
 </Note>
 
 ## Problem
@@ -39,7 +39,7 @@ Manual checks do not scale across agency workspaces managing dozens of brand acc
 
 ### Non-goals
 
-- **Microsoft Teams and custom webhook delivery:** v1 delivers alerts through the in-app alert center, email, and Slack (`REQ-10`). Teams and custom webhook integrations are deferred.
+- **Microsoft Teams delivery:** v1 delivers alerts through the in-app alert center, email, Slack (`REQ-10`), and custom webhooks (`REQ-15`). Teams integration is deferred.
 - **Automated bid, pacing, or flighting changes:** Alerts inform media buyers; the platform will not pause buys or call external DSP/SSP APIs automatically.
 - **Offline foot-traffic and store-visit lift:** v1 evaluates attributed web visits and web conversions only.
 - **Cross-campaign anomaly clustering:** Each campaign is evaluated independently; portfolio-level root-cause grouping is deferred.
@@ -71,6 +71,9 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 | `REQ-10` | `P1` | **Slack delivery:** Allow each agency account to connect one Slack channel via OAuth and receive real-time alert cards with `Acknowledge` and `Snooze` buttons that apply the same lifecycle actions as `REQ-8`. |
 | `REQ-11` | `P1` | **Workspace quiet hours:** Support a workspace-level quiet-hours window (default: 10:00 PM to 7:00 AM in the workspace timezone). During quiet hours, hold `Warning` alert notifications until the next 8:00 AM daily digest. `Critical` alerts always break through quiet hours and send immediately. |
 | `REQ-12` | `P0` | **Configuration permissions:** Only Workspace Admins can edit alert thresholds (account defaults and per-campaign overrides) and quiet-hours windows. `Viewer` roles can `Acknowledge` or `Snooze` alerts but cannot change alert configuration. |
+| `REQ-13` | `P0` | **Per-channel attribution windows:** Use a 3-day attribution window for CTV campaigns and a 1-day attribution window for linear TV campaigns. Mixed campaigns evaluate each channel separately and alert per channel. Alert details show which attribution window was used. |
+| `REQ-14` | `P1` | **Cold-start benchmark baseline:** For a campaign's first 7 days, compute lift against a network-and-daypart benchmark baseline, labeled `benchmark baseline` in the alert, then switch to the campaign's own baseline (`REQ-1`). A flight paused for more than 48 hours restarts the cold-start period. |
+| `REQ-15` | `P1` | **Webhook delivery:** Support a per-workspace webhook destination that receives a signed JSON `POST` whenever an alert opens or changes state. The payload includes campaign, direction, severity, lift delta, baseline, window, and alert URL. Failed deliveries retry with exponential backoff for up to 24 hours. |
 
 ## Success metrics
 
@@ -85,8 +88,8 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 ## Open questions
 
 - **`OQ-1` (Threshold methodology and severity tiers — Measurement Science):** ~~Should default triggers rely solely on fixed percentage deltas (`-25%` / `+40%`), or pair them with a statistical significance floor (for example, `z >= 2.5`) for smaller regional DMA buys? How should `Warning` vs. `Critical` cutoffs be defined?~~ **Resolved (Dec 14, 2026, Trevor):** Ship two severity tiers based on statistical significance instead of a single threshold. `Warning` triggers at `p < 0.05` with at least a `20%` drop or `30%` spike. `Critical` triggers at `p < 0.01` with at least a `30%` drop or `50%` spike. Both tiers respect the 6-hour rolling window and minimum-volume floor. See `REQ-2` and `REQ-9`.
-- **`OQ-2` (Linear TV vs. CTV windows — Attribution Engineering):** Linear spots peak within 5–10 minutes of airing, while CTV view-through lift accrues over 24–72 hours. Do we need separate evaluation windows and thresholds per channel in v1, or is one unified 6-hour window acceptable for beta?
-- **`OQ-3` (Cold-start campaigns and flight pauses — Product):** How should baselines work for new campaigns with under 14 days of history (e.g., falling back to a brand or category benchmark), and should planned flight pauses or creative swaps suppress drop alerts automatically?
+- **`OQ-2` (Linear TV vs. CTV windows — Attribution Engineering):** ~~Linear spots peak within 5–10 minutes of airing, while CTV view-through lift accrues over 24–72 hours. Do we need separate evaluation windows and thresholds per channel in v1, or is one unified 6-hour window acceptable for beta?~~ **Resolved (Dec 11, 2026, Trevor):** Use a 3-day attribution window for CTV campaigns and keep 1 day for linear TV. Mixed campaigns evaluate each channel separately and alert per channel, and alert details show which window was used. See `REQ-13`.
+- **`OQ-3` (Cold-start campaigns and flight pauses — Product):** ~~How should baselines work for new campaigns with under 14 days of history (e.g., falling back to a brand or category benchmark), and should planned flight pauses or creative swaps suppress drop alerts automatically?~~ **Resolved (Dec 11, 2026, Trevor):** For a campaign's first 7 days, use a network-and-daypart benchmark baseline, labeled `benchmark baseline` in the alert, then switch to the campaign's own baseline. Flights paused for more than 48 hours restart the cold-start period. See `REQ-14`.
 - **`OQ-4` (Slack delivery for agency beta — Product & Solutions Engineering):** ~~Two pilot agencies requested per-brand Slack channel alerts instead of email. Should basic Slack webhook routing move out of non-goals into v1, or remain deferred to v1.1?~~ **Resolved (Dec 14, 2026, Trevor):** Slack delivery moves into v1 after confirmation with agency partners. Each agency account connects one Slack channel via OAuth and receives real-time alert cards with `Acknowledge` and `Snooze` buttons. Microsoft Teams remains out of scope. See `REQ-10`.
 - **`OQ-5` (Workspace permissions and quiet hours — Product & Security):** ~~Which roles (`Viewer`, `Analyst`, `Admin`) can edit account-level thresholds and snooze alerts, and do immediate `Critical` emails need configurable quiet hours?~~ **Resolved (Dec 14, 2026, Trevor):** Add workspace-level quiet hours (default 10:00 PM to 7:00 AM in the workspace timezone) that hold `Warning` alerts until the next 8:00 AM digest, while `Critical` alerts always break through. Only Workspace Admins can edit thresholds and quiet-hours windows. `Viewer` roles can `Acknowledge` and `Snooze`. See `REQ-8`, `REQ-11`, and `REQ-12`.
   - **Still open:** `Analyst` permissions are TBD.
@@ -99,3 +102,6 @@ Requirements use stable IDs so future additions and scope changes appear cleanly
 | Dec 14, 2026 | Trevor | Resolved `OQ-1` (Slack `#campaign-lift-alerts`): replaced the single percentage threshold with significance-based `Warning` (`p < 0.05`, 20% drop / 30% spike) and `Critical` (`p < 0.01`, 30% drop / 50% spike) tiers. Updated `REQ-2` and added `REQ-9`. |
 | Dec 14, 2026 | Trevor | Resolved `OQ-4` (Slack `#campaign-lift-alerts`): added `REQ-10` (Slack delivery via OAuth with `Acknowledge` and `Snooze` alert cards) and removed Slack from Non-goals. Teams stays out of scope. |
 | Dec 14, 2026 | Trevor | Resolved `OQ-5` (Slack `#campaign-lift-alerts`): added `REQ-11` (workspace quiet hours with `Critical` break-through) and `REQ-12` (Admin-only threshold and quiet-hours editing), and clarified in `REQ-8` that `Viewer` roles can `Acknowledge` and `Snooze` but not `Resolve`. |
+| Dec 15, 2026 | Trevor | Resolved `OQ-2` (Linear MIN-32): added `REQ-13` (3-day CTV and 1-day linear TV attribution windows, per-channel alerts that show the window used). |
+| Dec 15, 2026 | Trevor | Resolved `OQ-3` (Linear MIN-33): added `REQ-14` (7-day network-and-daypart benchmark baseline for new campaigns; pauses over 48 hours restart it). |
+| Dec 15, 2026 | Trevor | Moved custom webhooks into v1 scope (Linear MIN-34): added `REQ-15` (signed JSON webhook with exponential backoff retries for up to 24 hours) and removed webhooks from Non-goals. Teams stays out of scope. |
