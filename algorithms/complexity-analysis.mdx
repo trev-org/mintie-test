@@ -27,15 +27,39 @@ Describe how runtime and auxiliary memory grow as input size increases.
 
 ## Typical complexity
 
-| Measure | Complexity |
-| --- | --- |
-| Time | `Varies by algorithm` |
-| Auxiliary space | `Varies by algorithm` |
+These growth rates come up most often. Each example is a bound from a problem on this site.
+
+| Growth rate | Name | Example |
+| --- | --- | --- |
+| `O(1)` | Constant | [Maximum Subarray](/problems/maximum-subarray) keeps two running sums, so its auxiliary space is `O(1)`. |
+| `O(log n)` | Logarithmic | [Binary Search](/problems/binary-search) halves the search range on every comparison, so its time is `O(log n)`. |
+| `O(n)` | Linear | [Two Sum](/problems/two-sum) visits each value once, so its time is `O(n)`. |
+| `O(n log n)` | Linearithmic | No problem on this site has this bound yet. Sorting the input with a comparison sort is the most common source. |
+| `O(n²)` | Quadratic | The brute force approach to [Two Sum](/problems/two-sum) checks every pair of indexes, so its time is `O(n²)`. |
 
 <Note>
   Exact complexity depends on the implementation and input. Each linked problem
   gives the bound for its tested solution.
 </Note>
+
+## Worked example: Two Sum
+
+[Two Sum](/problems/two-sum) asks for the indexes of two numbers that add up to a target. Both approaches below return the same answer.
+
+**Brute force.** Compare every value with every value after it. For `n` values, that is `n × (n - 1) / 2` comparisons. Drop the constant and the lower-order term, and the time is `O(n²)`. The approach stores nothing but two indexes, so its auxiliary space is `O(1)`.
+
+**Hash map.** Walk the array once. For each value, look up its complement (`target - value`) in a map of values already seen, then add the current value. Each lookup and insert is `O(1)` on average, so the time is `O(n)`. In the worst case, the map holds every value before the pair is found, so the auxiliary space is `O(n)`.
+
+The hash map solution trades `O(n)` extra memory for a drop from `O(n²)` to `O(n)` time. This is the tested solution on the [Two Sum](/problems/two-sum) page.
+
+## Auxiliary space
+
+Auxiliary space is the extra memory an algorithm uses beyond its input. On this site, auxiliary space:
+
+- Excludes the input itself.
+- Includes the recursion stack.
+
+[Invert Binary Tree](/problems/invert-binary-tree) uses recursion. Each call waits on the stack while it inverts a subtree, so the stack grows as deep as the tree. Its auxiliary space is `O(h)`, where `h` is the tree height. A balanced tree has a height of about `log n`. A tree where every node has only one child has a height of `n`.
 
 ## Example problems
 
