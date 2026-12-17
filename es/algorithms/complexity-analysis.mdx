@@ -27,15 +27,39 @@ Describe cómo aumentan el tiempo de ejecución y la memoria auxiliar a medida q
 
 ## Complejidad habitual
 
-| Medida | Complejidad |
-| --- | --- |
-| Tiempo | `Varía según el algoritmo` |
-| Espacio auxiliar | `Varía según el algoritmo` |
+Estos órdenes de crecimiento son los más frecuentes. Cada ejemplo es una cota de un problema de este sitio.
+
+| Orden de crecimiento | Nombre | Ejemplo |
+| --- | --- | --- |
+| `O(1)` | Constante | [Subarreglo máximo](/es/problems/maximum-subarray) mantiene dos sumas acumuladas, por lo que su espacio auxiliar es `O(1)`. |
+| `O(log n)` | Logarítmico | [Búsqueda binaria](/es/problems/binary-search) reduce a la mitad el rango de búsqueda en cada comparación, por lo que su tiempo es `O(log n)`. |
+| `O(n)` | Lineal | [Suma de dos números](/es/problems/two-sum) recorre cada valor una vez, por lo que su tiempo es `O(n)`. |
+| `O(n log n)` | Linealítmico | Ningún problema de este sitio tiene todavía esta cota. Ordenar la entrada con un algoritmo de ordenación por comparación es el origen más habitual. |
+| `O(n²)` | Cuadrático | El enfoque de fuerza bruta para [Suma de dos números](/es/problems/two-sum) comprueba cada par de índices, por lo que su tiempo es `O(n²)`. |
 
 <Note>
   La complejidad exacta depende de la implementación y de la entrada. Cada problema
   enlazado indica la cota de su solución probada.
 </Note>
+
+## Ejemplo práctico: Suma de dos números
+
+[Suma de dos números](/es/problems/two-sum) pide los índices de dos números que suman el objetivo. Los dos enfoques siguientes devuelven la misma respuesta.
+
+**Fuerza bruta.** Compara cada valor con cada valor posterior. Para `n` valores, son `n × (n - 1) / 2` comparaciones. Al omitir la constante y el término de menor orden, el tiempo es `O(n²)`. El enfoque solo guarda dos índices, por lo que su espacio auxiliar es `O(1)`.
+
+**Mapa hash.** Recorre el arreglo una vez. Para cada valor, busca su complemento (`target - value`) en un mapa de los valores ya vistos y después añade el valor actual. Cada búsqueda e inserción es `O(1)` en promedio, por lo que el tiempo es `O(n)`. En el peor caso, el mapa guarda todos los valores antes de encontrar el par, por lo que el espacio auxiliar es `O(n)`.
+
+La solución con mapa hash cambia `O(n)` de memoria adicional por una reducción del tiempo de `O(n²)` a `O(n)`. Es la solución probada de la página [Suma de dos números](/es/problems/two-sum).
+
+## Espacio auxiliar
+
+El espacio auxiliar es la memoria adicional que usa un algoritmo además de su entrada. En este sitio, el espacio auxiliar:
+
+- Excluye la propia entrada.
+- Incluye la pila de recursión.
+
+[Invertir un árbol binario](/es/problems/invert-binary-tree) usa recursión. Cada llamada espera en la pila mientras invierte un subárbol, por lo que la pila crece tanto como la profundidad del árbol. Su espacio auxiliar es `O(h)`, donde `h` es la altura del árbol. Un árbol equilibrado tiene una altura de aproximadamente `log n`. Un árbol en el que cada nodo tiene un solo hijo tiene una altura de `n`.
 
 ## Problemas de ejemplo
 

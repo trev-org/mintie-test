@@ -27,15 +27,39 @@ Décrivez comment le temps d’exécution et la mémoire auxiliaire évoluent lo
 
 ## Complexité habituelle
 
-| Mesure | Complexité |
-| --- | --- |
-| Temps | `Varie selon l’algorithme` |
-| Espace auxiliaire | `Varie selon l’algorithme` |
+Ces ordres de croissance sont les plus fréquents. Chaque exemple est une borne tirée d’un problème de ce site.
+
+| Ordre de croissance | Nom | Exemple |
+| --- | --- | --- |
+| `O(1)` | Constant | [Sous-tableau de somme maximale](/fr/problems/maximum-subarray) conserve deux sommes courantes, donc son espace auxiliaire est `O(1)`. |
+| `O(log n)` | Logarithmique | [Recherche binaire](/fr/problems/binary-search) divise par deux l’intervalle de recherche à chaque comparaison, donc son temps est `O(log n)`. |
+| `O(n)` | Linéaire | [Somme de deux nombres](/fr/problems/two-sum) parcourt chaque valeur une seule fois, donc son temps est `O(n)`. |
+| `O(n log n)` | Quasi linéaire | Aucun problème de ce site n’a encore cette borne. Trier les données d’entrée avec un tri par comparaison en est la source la plus courante. |
+| `O(n²)` | Quadratique | L’approche par force brute de [Somme de deux nombres](/fr/problems/two-sum) teste chaque paire d’indices, donc son temps est `O(n²)`. |
 
 <Note>
   La complexité exacte dépend de l’implémentation et des données d’entrée. Chaque problème
   associé indique les bornes de sa solution testée.
 </Note>
+
+## Exemple détaillé : Somme de deux nombres
+
+[Somme de deux nombres](/fr/problems/two-sum) demande les indices de deux nombres dont la somme vaut la cible. Les deux approches ci-dessous renvoient la même réponse.
+
+**Force brute.** Comparez chaque valeur avec chacune des valeurs suivantes. Pour `n` valeurs, cela fait `n × (n - 1) / 2` comparaisons. En éliminant la constante et le terme d’ordre inférieur, le temps est `O(n²)`. L’approche ne conserve que deux indices, donc son espace auxiliaire est `O(1)`.
+
+**Table de hachage.** Parcourez le tableau une seule fois. Pour chaque valeur, cherchez son complément (`target - value`) dans une table des valeurs déjà vues, puis ajoutez la valeur courante. Chaque recherche et chaque insertion coûtent `O(1)` en moyenne, donc le temps est `O(n)`. Dans le pire des cas, la table contient toutes les valeurs avant que la paire soit trouvée, donc l’espace auxiliaire est `O(n)`.
+
+La solution avec table de hachage échange `O(n)` de mémoire supplémentaire contre un temps qui passe de `O(n²)` à `O(n)`. C’est la solution testée de la page [Somme de deux nombres](/fr/problems/two-sum).
+
+## Espace auxiliaire
+
+L’espace auxiliaire est la mémoire supplémentaire qu’un algorithme utilise en plus de ses données d’entrée. Sur ce site, l’espace auxiliaire :
+
+- Exclut les données d’entrée elles-mêmes.
+- Inclut la pile de récursion.
+
+[Inverser un arbre binaire](/fr/problems/invert-binary-tree) utilise la récursion. Chaque appel attend sur la pile pendant qu’il inverse un sous-arbre, donc la pile grandit autant que la profondeur de l’arbre. Son espace auxiliaire est `O(h)`, où `h` est la hauteur de l’arbre. Un arbre équilibré a une hauteur d’environ `log n`. Un arbre dont chaque nœud n’a qu’un seul enfant a une hauteur de `n`.
 
 ## Exemples de problèmes
 
