@@ -15,13 +15,13 @@ Déterminez si chaque délimiteur ouvrant est fermé dans le bon ordre.
 ## Algorithme
 
 <Steps>
-  <Step title="Étape 1">
+  <Step title="Empilez les ouvrants">
     Empilez chaque délimiteur ouvrant.
   </Step>
-  <Step title="Étape 2">
+  <Step title="Associez chaque fermant">
     Pour un délimiteur fermant, dépilez la pile et comparez-le au délimiteur ouvrant requis.
   </Step>
-  <Step title="Étape 3">
+  <Step title="Vérifiez la pile finale">
     La chaîne n’est valide que si toutes les comparaisons réussissent et si la pile est vide à la fin.
   </Step>
 </Steps>
