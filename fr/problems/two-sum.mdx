@@ -2,6 +2,10 @@
 title: "Somme de deux nombres"
 description: "Renvoyez les indices de deux nombres dont la somme est égale à la cible."
 tag: "Facile"
+keywords:
+  - "somme de paires"
+  - "recherche du complément"
+  - "astuce de la table de hachage"
 ---
 
 Renvoyez les indices de deux nombres dont la somme est égale à la cible.
@@ -12,7 +16,7 @@ Renvoyez les indices de deux nombres dont la somme est égale à la cible.
   [dépôt de code](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0001-two-sum/solution.ts).
 </Note>
 
-## Algorithme
+## Algorithme {#algorithm}
 
 <Steps>
   <Step title="Étape 1">
@@ -26,7 +30,7 @@ Renvoyez les indices de deux nombres dont la somme est égale à la cible.
   </Step>
 </Steps>
 
-## Implémentation
+## Implémentation {#implementation}
 
 ```typescript
 export function twoSum(nums: readonly number[], target: number): [number, number] | null {
@@ -45,14 +49,14 @@ export function twoSum(nums: readonly number[], target: number): [number, number
 }
 ```
 
-## Complexité
+## Complexité {#complexity}
 
 | Mesure | Complexité |
 | --- | --- |
 | Temps | `O(n)` |
 | Espace auxiliaire | `O(n)` |
 
-## Exemple d’utilisation
+## Exemple d’utilisation {#example-usage}
 
 ```typescript
 const result = twoSum([2, 7, 11, 15], 9);
@@ -63,14 +67,15 @@ console.log(result);
 
 Les valeurs aux indices 0 et 1 donnent 9 lorsqu’elles sont additionnées.
 
-## Cas limites
+## Cas limites {#edge-cases}
 
 - La valeur recherchée peut apparaître deux fois à des indices différents.
 - Les valeurs négatives et une cible négative sont valides.
 - Renvoyez `null` lorsqu’aucune paire n’existe.
 
-## Modèles associés
+## Modèles associés {#related-patterns}
 
 <CardGroup cols={2}>
-  <Card title={"Tables de hachage"} href="/fr/algorithms/hash-maps" icon="diagram-project" />
+  <Card title="Tables de hachage" icon="diagram-project" href="/fr/algorithms/hash-maps">
+  </Card>
 </CardGroup>
