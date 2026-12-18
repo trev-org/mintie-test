@@ -2,6 +2,10 @@
 title: "Suma de dos números"
 description: "Devuelve los índices de dos números cuya suma es igual al objetivo."
 tag: "Fácil"
+keywords:
+  - "suma de pares"
+  - "búsqueda del complemento"
+  - "truco del mapa hash"
 ---
 
 Devuelve los índices de dos números cuya suma es igual al objetivo.
@@ -12,7 +16,7 @@ Devuelve los índices de dos números cuya suma es igual al objetivo.
   [repositorio de código](https://github.com/trev-org/mintie-test-code/blob/main/algorithms/problems/0001-two-sum/solution.ts).
 </Note>
 
-## Algoritmo
+## Algoritmo {#algorithm}
 
 <Steps>
   <Step title="Paso 1">
@@ -26,7 +30,7 @@ Devuelve los índices de dos números cuya suma es igual al objetivo.
   </Step>
 </Steps>
 
-## Implementación
+## Implementación {#implementation}
 
 ```typescript
 export function twoSum(nums: readonly number[], target: number): [number, number] | null {
@@ -45,14 +49,14 @@ export function twoSum(nums: readonly number[], target: number): [number, number
 }
 ```
 
-## Complejidad
+## Complejidad {#complexity}
 
 | Medida | Complejidad |
 | --- | --- |
 | Tiempo | `O(n)` |
 | Espacio auxiliar | `O(n)` |
 
-## Ejemplo de uso
+## Ejemplo de uso {#example-usage}
 
 ```typescript
 const result = twoSum([2, 7, 11, 15], 9);
@@ -63,14 +67,15 @@ console.log(result);
 
 Los valores de los índices 0 y 1 suman 9.
 
-## Casos límite
+## Casos límite {#edge-cases}
 
 - El valor coincidente puede aparecer dos veces en índices distintos.
 - Los valores negativos y un objetivo negativo son válidos.
 - Devuelve null cuando no existe ningún par.
 
-## Patrones relacionados
+## Patrones relacionados {#related-patterns}
 
 <CardGroup cols={2}>
-  <Card title={"Mapas hash"} href="/es/algorithms/hash-maps" icon="diagram-project" />
+  <Card title="Mapas hash" icon="diagram-project" href="/es/algorithms/hash-maps">
+  </Card>
 </CardGroup>
